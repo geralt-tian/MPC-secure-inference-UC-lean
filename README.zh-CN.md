@@ -21,7 +21,7 @@ MPC secure inference UC lean 面向设计和验证多方安全计算（MPC）推
 
 ## 从模板开始证明自己的协议
 
-安装 Git 和 [elan](https://github.com/leanprover/elan)。私有审阅期间需要仓库读权限。Mathlib 缓存下载可选。使用源码包时，在解压目录从第三行开始。
+安装 Git 和 [elan](https://github.com/leanprover/elan)。Mathlib 缓存下载可选。使用源码包时，在解压目录从第三行开始。
 
 ```sh
 git clone https://github.com/geralt-tian/MPC-secure-inference-UC-lean.git

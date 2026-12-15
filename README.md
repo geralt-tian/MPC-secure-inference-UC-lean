@@ -21,7 +21,7 @@ The first two paths have different ideal interfaces. Use GMW to establish a refe
 
 ## Start your own proof
 
-Install Git and [elan](https://github.com/leanprover/elan). The private review build requires repository access. The Mathlib cache download is optional. From a source archive, enter the extracted directory and start at the third line.
+Install Git and [elan](https://github.com/leanprover/elan). The Mathlib cache download is optional. From a source archive, enter the extracted directory and start at the third line.
 
 ```sh
 git clone https://github.com/geralt-tian/MPC-secure-inference-UC-lean.git
