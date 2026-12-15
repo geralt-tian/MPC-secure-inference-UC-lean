@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1120" height="658" viewBox="0 0 1120 658" role="img" aria-labelledby="title desc">
 <title id="title">MPC-UC Lean 证明架构</title>
-<desc id="desc">SEAF 和 GEO 共用定长算子规范。三条证明路径分别验证 GMW 实现、协议视图和数值误差。</desc>
+<desc id="desc">SEAF 和 GEO 共用定长算子规范。三条证明路径分别验证 GMW 实现、分阶段 UC和数值误差。</desc>
 <rect width="1120" height="658" fill="#f6f8fa" rx="18"/>
 <g font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
 <text x="32" y="43" font-size="24" font-weight="750" fill="#102c40">MPC-UC Lean</text>
@@ -26,18 +26,18 @@
 <text x="51" y="467" font-size="19" font-weight="490" fill="#102c40">被动 GMW · 理想 OT</text>
 <text x="51" y="510" font-size="19" font-weight="670" fill="#056a64" font-family="SFMono-Regular, Consolas, Liberation Mono, monospace">UC.Realizes</text>
 <path d="M51 532h300" stroke="#d7e1e6" stroke-width="1.4"/>
-<text x="51" y="568" font-size="18" font-weight="580" fill="#486174">CSLib + Frontier</text>
+<text x="51" y="568" font-size="18" font-weight="580" fill="#486174">CSLib + CSLib Frontier</text>
 <path d="M560 305 V334" fill="none" stroke="#6c8496" stroke-width="2.4"/><path d="M554 331 l6 9 6 -9Z" fill="#6c8496"/>
 <rect x="391" y="342" width="338" height="250" rx="12" fill="white" stroke="#cfdae1" stroke-width="1.5"/>
 <rect x="392" y="343" width="336" height="59" rx="11" fill="#eaf1fe" stroke="none" stroke-width="1.5"/>
 <rect x="392" y="382" width="336" height="21" rx="0" fill="#eaf1fe" stroke="none" stroke-width="1.5"/>
 <text x="410" y="381" font-size="17" font-weight="700" fill="#2655a3" font-family="SFMono-Regular, Consolas, Liberation Mono, monospace">02</text>
-<text x="447" y="381" font-size="22" font-weight="710" fill="#2655a3">协议视图</text>
-<text x="410" y="436" font-size="19" font-weight="490" fill="#102c40">本地模拟 · 交错会话</text>
-<text x="410" y="467" font-size="19" font-weight="490" fill="#102c40">联合分布 · OT 替换</text>
-<text x="410" y="510" font-size="19" font-weight="670" fill="#2655a3" font-family="SFMono-Regular, Consolas, Liberation Mono, monospace">Certified  /  Emulates</text>
+<text x="447" y="381" font-size="22" font-weight="710" fill="#2655a3">分阶段 UC</text>
+<text x="410" y="436" font-size="19" font-weight="490" fill="#102c40">私有输入 · 单方观察</text>
+<text x="410" y="467" font-size="19" font-weight="490" fill="#102c40">在线模拟器 · 状态核</text>
+<text x="410" y="510" font-size="19" font-weight="670" fill="#2655a3" font-family="SFMono-Regular, Consolas, Liberation Mono, monospace">Certified → Realizes</text>
 <path d="M410 532h300" stroke="#d7e1e6" stroke-width="1.4"/>
-<text x="410" y="568" font-size="18" font-weight="580" fill="#486174">PortUC + Frontier</text>
+<text x="410" y="568" font-size="18" font-weight="580" fill="#486174">PortUC + CSLib Frontier</text>
 <path d="M919 305 V334" fill="none" stroke="#6c8496" stroke-width="2.4"/><path d="M913 331 l6 9 6 -9Z" fill="#6c8496"/>
 <rect x="750" y="342" width="338" height="250" rx="12" fill="white" stroke="#cfdae1" stroke-width="1.5"/>
 <rect x="751" y="343" width="336" height="59" rx="11" fill="#fff1dc" stroke="none" stroke-width="1.5"/>
@@ -49,6 +49,6 @@
 <text x="769" y="510" font-size="19" font-weight="670" fill="#8a4819">ULP 误差界</text>
 <path d="M769 532h300" stroke="#d7e1e6" stroke-width="1.4"/>
 <text x="769" y="568" font-size="18" font-weight="580" fill="#486174">BitVec + Mathlib</text>
-<text x="32" y="631" font-size="18" font-weight="480" fill="#486174">每项定理均以对应的实现、理想资源与输入域为适用条件。</text>
+<text x="32" y="631" font-size="18" font-weight="480" fill="#486174">组合时以完整算子为单位。复用前请检查理想资源、披露时序和输入域。</text>
 </g>
 </svg>

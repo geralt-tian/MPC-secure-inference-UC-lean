@@ -31,6 +31,9 @@ Links below point to the locked revisions. Names follow the authors listed in th
 | Frontier GMW2PC [Concrete][concrete] · [PassiveDefs][passive] | Phillipp Schoppmann | [GMW realization](../MpcUC/Upstream/GMW.lean) for [SEAF](../MpcUC/Upstream/SeafGMW.lean) and [GEO](../MpcUC/Upstream/GeoGMW.lean) · 两篇论文中定长映射的 GMW 实现证明 |
 | Frontier [MPC.Basic][basic] · [SharedMul][mul] | Samuel Schlesinger (both), Karn Seth (SharedMul) | [SEAF shared AND](../MpcUC/Upstream/Mpc.lean) and [joint law](../MpcUC/Upstream/Composition.lean) · SEAF 共享与门及联合分布，假设理想 1-out-of-4 OT |
 | Frontier [Emulation][emu] · [Composition][compose] · [MultiSession][multi] | Karn Seth | [Two OT substitutions in GEO Algorithm 2](../MpcUC/Upstream/UC.lean) · GEO 算法 2 的双 OT 替换 |
+| Frontier [Execution][execution] · [KernelIntertwine][kernel] · [DummyAdversary][dummy] | Karn Seth | [Online state coupling and zero-error UC lift](../MpcUC/Upstream/Lifting.lean) · 在线状态耦合和零误差 UC 实现 |
+| Frontier [HetMultiSession][family] | Karn Seth, Jonathan Katz | [Heterogeneous staged composition](../MpcUC/Upstream/Operators.lean) · 组合不同类型的算子与会话 |
+| Frontier [PMF.Uniform][uniform] · [QueryCount.Support][support] | Josha Dekker, Devon Tuma, Kexing Ying, Samuel Schlesinger, Karn Seth, Renfei Zhou (Uniform) · Renfei Zhou (Support) | [Coin tree sampler](../MpcUC/Upstream/Sampling.lean) and [local shift mask laws](../MpcUC/Upstream/ShiftLeak.lean) · 抛币树采样与本地移位的掩码分布 |
 | Frontier [ObliviousTransfer][ot] · [SFE][sfe] | Samuel Schlesinger, Phillipp Schoppmann | [Instantiation with ideal SFE](../MpcUC/Upstream/UC.lean) · 用理想 SFE 实例化 OT |
 | Frontier [ReceiverAnd][and] · [QueryCount.Combinators][cost] | Samuel Schlesinger | [Receiver-only AND example and GEO gate call bound](../MpcUC/Upstream/UC.lean) · 接收方独享输出的与门示例与 GEO 调用次数上界 |
 | Mathlib [exponential bounds][exp] · [real powers][pow] · [trigonometry][trig] | Mario Carneiro, Joseph Myers (bounds) · The mathlib Community (full lists in source) | [GEO identities over ℝ and cutoff error](../MpcUC/Upstream/Real.lean) · GEO 实数恒等式与区间截断误差 |
@@ -40,6 +43,12 @@ For Mathlib, use the [upstream BibTeX][bib] for The mathlib Community, [*The Lea
 This repository also defines the [local operator certificate](../MpcUC/Operator.lean), [interactive simulation](../MpcUC/Interactive.lean) and [case-study composition](../MpcUC/Papers.lean). The local passive model and Frontier’s UC model have separate definitions and proof obligations.
 
 本项目还定义了本地算子证书、交互式模拟与两个案例的组合。本地被动安全模型和 Frontier 的 UC 模型各有独立的定义与证明义务。
+
+## Staged UC realization · 分阶段 UC 实现
+
+For `Study.SEAF.Staged.alg2`, cite SEAF Algorithm 2, [the online lift](../MpcUC/Upstream/Lifting.lean), Frontier's [state kernel][kernel] and [dummy-adversary theorem][dummy]. For [`Study.Papers.staged_compose`](../MpcUC/Upstream/Operators.lean), include both papers and the [heterogeneous family theorem][family]. State that this result concerns a server with atomic internal hybrid calls and one passive observation per session, with public decoder acceptance. See [the proof index](PROOFS.md#staged) for the exact disclosures.
+
+引用 `Study.SEAF.Staged.alg2` 时请同时指明 SEAF 算法 2、本库的在线提升定理、Frontier 的状态核定理与虚拟对手定理。引用 `Study.Papers.staged_compose` 时请注明两篇论文和异构多会话组合定理。该模型把内部混合调用视为原子步骤，每个会话只开放一方的被动记录，解码是否成功公开。具体披露见[证明索引](PROOFS.md#staged)。
 
 ## GMW realization · GMW 实现证明的适用范围
 
@@ -90,3 +99,9 @@ Lake fetches the upstream packages separately. Each linked revision uses Apache-
 [bv]: https://github.com/cslib-community/cslib-frontier/blob/7c25159ebb6c524deab1ccb0128ec99b9b4c1baf/CslibFrontier/Foundations/Data/BitString/BitVec.lean#L44-L54
 [concrete]: https://github.com/cslib-community/cslib-frontier/blob/7c25159ebb6c524deab1ccb0128ec99b9b4c1baf/CslibFrontier/Crypto/Protocols/UC/Constructions/GMW2PC/Concrete.lean#L212-L231
 [passive]: https://github.com/cslib-community/cslib-frontier/blob/7c25159ebb6c524deab1ccb0128ec99b9b4c1baf/CslibFrontier/Crypto/Protocols/UC/Constructions/GMW2PC/PassiveDefs.lean#L20-L30
+[execution]: https://github.com/cslib-community/cslib-frontier/blob/7c25159ebb6c524deab1ccb0128ec99b9b4c1baf/CslibFrontier/Crypto/Protocols/UC/Execution.lean#L729-L734
+[kernel]: https://github.com/cslib-community/cslib-frontier/blob/7c25159ebb6c524deab1ccb0128ec99b9b4c1baf/CslibFrontier/Crypto/Protocols/UC/KernelIntertwine.lean#L112-L122
+[dummy]: https://github.com/cslib-community/cslib-frontier/blob/7c25159ebb6c524deab1ccb0128ec99b9b4c1baf/CslibFrontier/Crypto/Protocols/UC/DummyAdversary.lean#L319-L324
+[family]: https://github.com/cslib-community/cslib-frontier/blob/7c25159ebb6c524deab1ccb0128ec99b9b4c1baf/CslibFrontier/Crypto/Protocols/UC/HetMultiSession.lean#L1352-L1364
+[uniform]: https://github.com/cslib-community/cslib-frontier/blob/7c25159ebb6c524deab1ccb0128ec99b9b4c1baf/CslibFrontier/Probability/PMF/Uniform.lean
+[support]: https://github.com/cslib-community/cslib-frontier/blob/7c25159ebb6c524deab1ccb0128ec99b9b4c1baf/CslibFrontier/Languages/Probabilistic/QueryCount/Support.lean

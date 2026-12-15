@@ -2,7 +2,9 @@ import MpcUC.Upstream.SeafGMW
 import MpcUC.Upstream.GeoGMW
 import MpcUC.Papers
 import MpcUC.Upstream.Composition
-import MpcUC.Upstream.UC
+import MpcUC.Upstream.Comparison
+import MpcUC.Upstream.GeoRun
+import MpcUC.Upstream.SeafRun
 import MpcUC.Upstream.Error
 
 /-! CSLib, Frontier and Mathlib results for the inference library. -/

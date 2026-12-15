@@ -30,3 +30,24 @@ example : Upstream.GMW.Secure (SEAF.Circuit.dreluNegone 7) (SEAF.Circuit.dreluNe
   SEAF.Circuit.alg2 7
 example : Upstream.GMW.Secure (GEO.Circuit.impl1 3 6) (GEO.Circuit.ref1 3 6) :=
   GEO.Circuit.alg1 3 6
+
+-- Reuse an existing local certificate through the staged machine interface.
+open PortUC.Bridge.Staged
+
+def flags := bundle SEAF.Request.inputs SEAF.OT.accepted
+
+example : Cslib.Crypto.Protocols.UC.Realizes flags.protocol flags.ideal :=
+  flags.realization
+
+-- This is evaluated on the finite tree. The theorem run_honest identifies
+-- its PMF with that of the actual Frontier client.
+def flagsCheck (q : SEAF.Request) : Rat :=
+  (honest SEAF.Request.decode SEAF.OT.service false
+    (SEAF.Request.localInput false q) (SEAF.Request.localInput true q)).expect fun z =>
+      match z with
+      | (.early none, none, .late none, some a, some b) =>
+        if SEAF.Intervals.joinBits (a,b) == SEAF.expected q.H q.a q.b then 1 else 0
+      | _ => 0
+
+#eval flagsCheck Demo.seaf
+example : flagsCheck Demo.seaf = 1 := by decide +kernel

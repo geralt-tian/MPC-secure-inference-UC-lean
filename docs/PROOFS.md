@@ -1,6 +1,6 @@
 # Proof index · 证明索引
 
-[English overview](../README.md) · [中文概览](../README.zh-CN.md) · [GMW UC](#gmw) · [SEAF](#seaf) · [GEO](#geo) · [Composition · 组合](#composition) · [Regression tests · 回归测试](#regressions)
+[English overview](../README.md) · [中文概览](../README.zh-CN.md) · [Staged UC · 分阶段 UC](#staged) · [GMW UC](#gmw) · [SEAF](#seaf) · [GEO](#geo) · [Composition · 组合](#composition) · [Regression tests · 回归测试](#regressions)
 
 Run `#check` after `import MpcUC`. The SEAF and GEO sections omit the prefixes `Study.SEAF.` and `Study.GEO.` respectively. The links open the corresponding definitions and proofs.
 
@@ -12,6 +12,10 @@ import MpcUC
 #check Study.SEAF.Circuit.alg7
 #check Study.SEAF.Circuit.fitted7_error
 #check Study.GEO.Lift.Upstream.replace_ot_sfe
+#check Study.SEAF.Staged.alg7
+#check Study.GEO.Staged.alg6_shift
+#check Study.GEO.Staged.alg6_shift_ulp
+#check Study.Papers.staged_compose
 #check Study.Papers.extend
 ```
 
@@ -19,15 +23,44 @@ import MpcUC
 
 - [`PortUC.Certified`](../MpcUC/Operator.lean) gives reconstruction on every tape and perfect [two-stage emulation](../MpcUC/Execution.lean) for either fixed passive observer. A caller can submit both shares and receive both outputs. The simulator sees only the specified disclosures at each stage.<br>
   本地证书保证每条随机分支都满足后置条件，并对任一固定的半诚实观察方证明两阶段完美模拟。调用者可以提交双方份额、接收双方输出。模拟器只能按规定时序获取允许披露的信息。
-- [`PortUC.Interactive`](../MpcUC/Interactive.lean) permits interleaving at individual ideal calls. Both local models use finite paths. [Frontier UC](../MpcUC/Upstream/UC.lean) has a separate machine model. The theorems below do not convert a local certificate or a joint distribution equality into Frontier `UC.Realizes`.<br>
-  本地交互模型允许在理想调用之间交错执行。两个本地模型的执行路径都有限。Frontier UC 使用独立的机器模型，当前没有从本地证书或联合分布等式推导 Frontier `UC.Realizes` 的定理。
+- [`PortUC.Interactive`](../MpcUC/Interactive.lean) permits interleaving at individual ideal calls. The staged UC result below uses a different schedule. It samples the operator in one activation and releases records in two phases.<br>
+  本地交互模型允许在单个理想调用之间交错执行。下面的分阶段 UC 服务在一次激活中采样整个算子，分两次交付观察记录。
+
+<a id="staged"></a>
+## Frontier UC · Staged protocols / 分阶段协议
+
+**Claim.** The [13 realizations](../MpcUC/Upstream/Operators.lean) use Frontier's statistical UC definition. The real protocol is a server with two private ports. It runs the case study's hybrid sampler on a pair of submissions. The ideal functionality runs the corresponding ideal sampler with the same admission policy, private polls and disclosure times. Both may abort. The server has joint state. This proof does not implement every ideal primitive using distributed messages.
+
+**结论。** [13 个实现定理](../MpcUC/Upstream/Operators.lean)使用 Frontier 的统计 UC 定义。真实侧是带两个私有端口的服务，在双方提交后运行相应混合协议的采样器。理想侧采用相同的输入检查、私有轮询和披露时序，改用理想采样器。两侧均可中止。服务持有联合状态，证明保留了协议使用的理想原语，未把每个原语细化为分布式消息。
+
+| Case · 案例 | Frontier `UC.Realizes` | Private poll results · 私有轮询结果 |
+|---|---|---|
+| SEAF 1–4 | [`Staged.alg1`, `alg2`, `alg3`, `alg4`](../MpcUC/Upstream/Operators.lean) | [`Staged.run1` … `run4`](../MpcUC/Upstream/SeafRun.lean) recover XOR flags. 算法 2 使用双向 OT，3 和 4 展开为比较、判等与理想共享与门。 |
+| SEAF 5–7 | [`Staged.alg5`, `alg6`, `alg7`](../MpcUC/Upstream/Operators.lean) | [`Staged.run5_law`, `run5` … `run7`, `fitted5_error` … `fitted7_error`](../MpcUC/Upstream/SeafRun.lean). Algorithm 5 keeps the given noise law. Algorithms 6–7 fix a public rounding bit. 拟合成功、范围与外段前提成立时，三个界分别为 ε+1、max(ε+1, el, er)、max(tail, ε+1+jump)。 |
+| GEO 1–3 | [`Staged.alg1`, `alg2`, `alg3`](../MpcUC/Upstream/Operators.lean) | [`Staged.run1`, `run2`, `run3`](../MpcUC/Upstream/GeoRun.lean) give MW, reduced-share MW and signed division. 输入域条件由下文的解码器检查。 |
+| GEO 4–6 | [`Staged.alg4`, `alg5`, `alg6`](../MpcUC/Upstream/Operators.lean) | [`Staged.alg4_ulp`, `alg5_ulp`, `alg6_ulp`](../MpcUC/Upstream/GeoRun.lean). Exact TR for 4 and 6. 算法 5 的保留分支显式依赖查表和系数误差。 |
+| GEO 4, 6 · local shifts / 本地右移 | [`Staged.alg4_shift`, `alg6_shift`](../MpcUC/Upstream/GeoRun.lean) | [`Staged.alg4_shift_ulp`, `alg6_shift_ulp`](../MpcUC/Upstream/GeoRun.lean) bound every supported result under a [different disclosure policy](#shift). 额外披露被丢弃的本方低位，数值界计入进位。 |
+
+**Admission and scheduling · 输入和调度**
+
+- [`Inputs.exact_input`, `Inputs.roundtrip`](../MpcUC/Upstream/Decoders.lean) prove that two submissions decode to a request exactly when they are its two encodings. A failed start is public. For example, GEO 5 tests whether the reconstructed signed input is nonnegative. The theorem includes this validity bit in both worlds.<br>
+  双方输入与合法请求双向对应。启动被拒绝是公开事件，可能暴露联合输入的性质，例如 GEO 5 重构值是否非负。复用时须允许该披露或事先证明输入始终合法。
+- [`server`, `translator`, `coupling`](../MpcUC/Upstream/Staged.lean) support one write per party, one successful start, premature polls, rejected calls, finish and abort. The network selects one party. Only a statically corrupted selection yields its early and late records, even with two corrupted parties. [`hidden_step`, `private_polls_stable`](../MpcUC/Upstream/Probe.lean) cover no-corruption replies and invariance of the joint output distribution on a completed schedule.<br>
+  每方只能提交一次，网络能选择一个观察方。该方被静态腐化时才开放对应记录，双方腐化也只提供一方的记录流。完成调度下输出联合分布不依赖观察方选择。不能将此结论用于选择性中止后的条件分布。
+
+**Proof steps · 证明路径**
+
+1. [`Refines.extract_staged`](../MpcUC/Upstream/Extract.lean) uses a recording observer to recover an early sampler and a saved continuation. The latter receives the ideal late event at delivery. 提取模拟器时保留早期与交付事件之间的相关性。
+2. [`Draw.sample_eval`, `Draw.sample_bound`](../MpcUC/Upstream/Sampling.lean) translate finite coins to a single uniform query preserving the PMF. The bound counts calls only. 一次查询所需的随机带长度及本地计算量仍可能很大。
+3. [`Coupling.exec_eq`, `Coupling.realizesWithin`](../MpcUC/Upstream/Lifting.lean) give equal final output-bit distributions for every environment in the dummy experiment, then zero error with simulator bound `compSimPoly 2`. The state kernel is proof data inaccessible to the simulator. [`Staged.realizesWithin`](../MpcUC/Upstream/Operators.lean) instantiates this for every certified staged server. 状态核只用于证明。模拟器只看到经路由的回复，在任意允许的调用预算下区分误差为零。
+4. [`run_honest`, `run_correct`](../MpcUC/Upstream/Run.lean) and [`returns_exists`, `Returns.post`](../MpcUC/Upstream/Returns.lean) connect actual Frontier executions to output postconditions. A successful pair exists for every typed request on this schedule. 诚实客户端依次提交、启动、提前轮询、完成并分别取回输出。每一对可能结果都满足后置条件。该结论不保证面对任意调度时仍可完成。
 
 <a id="gmw"></a>
 ## Frontier UC · GMW reference implementations / GMW 参考实现
 
-[`Study.Upstream.GMW.Secure`](../MpcUC/Upstream/GMW.lean) proves that one Boolean circuit computes both masked maps and that its passive GMW protocol satisfies Frontier `UC.Realizes` for `fsfe (masked ref)`. [Circuit synthesis](../MpcUC/Upstream/Synthesis.lean) is by truth table and may require exponentially many gates. This establishes existence for each fixed width. The specialized protocols in the papers have separate trace-level claims below.
+[`Study.Upstream.GMW.Secure`](../MpcUC/Upstream/GMW.lean) proves that one Boolean circuit computes both masked maps and that its passive GMW protocol satisfies Frontier `UC.Realizes` for `fsfe (masked ref)`. [Circuit synthesis](../MpcUC/Upstream/Synthesis.lean) is by truth table and may require exponentially many gates. This establishes existence for each fixed width. See the staged results above for the specialized hybrids.
 
-每个固定位宽下，都存在一个布尔电路同时计算实现和参考定义的掩码函数，并通过 Frontier 的被动 GMW 协议实现对应理想功能。真值表综合可能产生指数数量的门。论文专用协议的执行轨迹另行分析。
+每个固定位宽下，都存在一个布尔电路同时计算实现和参考定义的掩码函数，并通过 Frontier 的被动 GMW 协议实现对应理想功能。真值表综合可能产生指数数量的门。论文专用混合协议见上方的分阶段证明。
 
 | Lean declarations · 定理入口 | Exact scope · 适用范围 |
 |---|---|
@@ -95,9 +128,15 @@ For 1, 3 and 4, `x` is the signed integer encoding in a `k+h+1` bit word. Exact 
 | 2 · MW conversion | [`Lift.lemma3`, `Lift.theorem2`, `Lift.algorithm2_correct`](../MpcUC/GeoLift.lean) · Requires `4B ∣ 2H`. | [`Lift.accepted`](../MpcUC/GeoLiftPort.lean) · Two ideal word OTs. 输出对应分别模 `2B` 后的低位份额，原宽度上的 MW 可能不同。 |
 | 3 · Division | [`Division.division`, `Division.temp_exact`, `Division.width_iff`](../MpcUC/GeoDivArithmetic.lean) · [`Division.correct_tape`](../MpcUC/GeoDivCalls.lean) | [`Division.accepted`](../MpcUC/GeoDivision.lean) · Ideal MW, two LUTs, DReLU and B2A. Signed floor division for `H=2^w`, `0 < d ≤ 2^k`. 负数采用向下取整和欧几里得余数，进位判断使用 `k+1` 位。 |
 
-**Frontier UC for Algorithm 2 · 算法 2 的上游组合证明**<br>
-[`Lift.Upstream.replace_ot`, `Lift.Upstream.replace_ot_sfe`](../MpcUC/Upstream/UC.lean) give Frontier `UC.Emulates` after substituting both word OTs in one outer protocol. The concrete construction assumes two isolated ideal SFE instances. For this specialized two-OT protocol, a Frontier realization of ideal MW remains open. `Lift.Upstream.gate_bounded` bounds calls per activation by four. `Lift.Upstream.honest_correct` proves reconstruction for every trace supported by the specified honest, non-aborting schedule.<br>
-组合证明允许替换两个字 OT 子程序，具体实例依赖两个隔离的理想 SFE。每次激活至多调用四次。正确性覆盖给定诚实、无中止调度的所有可能轨迹。该专用双 OT 协议对理想 MW 功能的 Frontier `UC.Realizes` 尚待证明。该文件的 `Lift.Upstream.receiver_and_sfe` 另证接收方获得明文输出的 AND。
+**GEO 2 · delivery timing / 交付时序**
+
+[`Lift.Upstream.replace_ot`, `replace_ot_sfe`](../MpcUC/Upstream/UC.lean) replace both word OTs within the same gate. The concrete instance assumes two isolated ideal SFE resources. Each gate activation makes at most four calls. [`recorded_simulation`](../MpcUC/Upstream/GeoTrace.lean) retains both outputs and a projection of one party's two OT records from the final honest state. [`Comparison.certified_alignment`, `receiver_recorded`](../MpcUC/Upstream/Comparison.lean) relate this to the staged implementation for valid inputs under the specified seven commands. The passive record is an analytical projection, never a public port.
+
+同一个门中的两个 OT 均可替换，具体实例依赖两个隔离的理想 SFE。每次激活最多四次调用。对指定的七步诚实调度，双方输出和从最终 OT 状态提取的一方记录，与分阶段模型对应观测的联合分布相同。分析时提取的记录没有通过公共端口公开。
+
+[`RawGate.timing_advantage`, `not_realizes_waiting`, `not_realizes_fsfe`](../MpcUC/Upstream/RawGate.lean) prove a separation. The raw sender can submit and poll before any receiver or network action. If the ideal interface waits, the two-command environment distinguishes with advantage 1 for every simulator, even at empty corruption. [`Comparison.sender_timing`](../MpcUC/Upstream/Comparison.lean) compares the two actual schedules. A general raw-gate realization would need compatible output timing.
+
+双 OT 门的发送方提交后即可轮询到输出。若理想功能必须等待，环境仅用两次调用就能以优势 1 区分，双方均诚实时也成立。原因是输出可用时间不同。若要对独立调度的双 OT 门证明一般的实现定理，需采用兼容的交付规则。
 
 ### 4–6 · Exponentiation, range reduction and sine / 指数、范围缩减与正弦
 
@@ -110,9 +149,19 @@ For 1, 3 and 4, `x` is the signed integer encoding in a `k+h+1` bit word. Exact 
 | 5 · Range exp | [`RangeExp.cutoff`, `RangeExp.reduced_exact`](../MpcUC/GeoRangeArithmetic.lean) · `X ≥ 0`, `l ≥ f+4`. DReLU tests `8·2^f−1−X` for a strict cutoff. | [`RangeExp.correct_tape`, `RangeExp.accepted`](../MpcUC/GeoRangeExp.lean) · Ideal encoded exp, floor rescaling, DReLU and MUX. 以减一实现严格边界，显式处理缩放与向下取整。[`Tables.Exp.algorithm5`](../MpcUC/GeoTables.lean) 连接精确截断版本的数值目标。 |
 | 6 · Sin | [`Tables.Sin.algorithm6`](../MpcUC/GeoTables.lean) · 16-bit local factors, 32-bit corrections, 64-bit rows, `d ≤ 58`, `5+d ≤ l`. | [`Tables.Sin.exact`, `Tables.Sin.accepted`](../MpcUC/GeoTables.lean) · Ideal exact TR followed by lookup and sign extension. 证书涵盖精确截断、查表和符号扩展。 |
 
+<a id="shift"></a>
+
 **Local shifts in 4 and 6 · 算法 4、6 的本地移位**<br>
 [`Shift.algorithm4`, `Shift.algorithm6`, `Shift.signed_bound`](../MpcUC/GeoShift.lean) characterize the shifted sum as the floor minus the low-bit carry modulo the result width. The signed error theorem requires both the floor and its lower neighbour to fit. The exact-TR certificates do not apply to local shifts.<br>
 两份额分别右移会丢失低位进位。只有当向下取整值及其下一较小整数都可表示时，才能推出有符号误差至多一个单位。上述精确截断证书不覆盖这种本地移位轨迹。
+
+[`ShiftPrivacy.alg4_iff`, `alg6_iff`, `exp_zero`, `sin_zero`](../MpcUC/Upstream/ShiftPrivacy.lean) test a specific simulation claim. Fix the input and give the simulator just its first output share at runtime. Require its local row tape and the caller's two output shares to retain their joint law under independent fresh masks. This works exactly when all discarded bits of the selected full entry are ones, with positive output width in Algorithm 4. The zero-input witnesses assume the indicated table encodings at zero. This test alone says nothing about recovering plaintext.
+
+固定输入后，模拟器运行时只拿第一方的输出份额。若要求本地行掩码与调用者双方输出份额的联合分布不变，则在新鲜独立掩码下，模拟成立当且仅当选中整行被丢弃的低位全为 1。算法 4 要求输出位宽为正。两项零输入反例使用相应的零点表值。该检验本身不能说明能够恢复明文。
+
+[`ShiftLeak.low_only`, `leakage_pmf`, `alg4_full`, `alg6_terms`](../MpcUC/Upstream/ShiftLeak.lean) justify a sufficient disclosure. Reveal the observed party's own input and three low words at start, of width `52−d` or `58−d` respectively. Its own output arrives at finish. The simulator samples the high words independently. The proofs retain the entire local lookup word for Algorithm 4 and both local term shares for Algorithm 6. Minimality of this disclosure has not been shown.
+
+一个足够的方案是在启动时向模拟器提供本方输入和三行本地份额的低位，每行分别为 `52−d` 或 `58−d` 位，结束时提供本方输出。高位由模拟器独立采样。证明保留算法 4 的完整本地查表回复，以及算法 6 的两个本地乘积项份额。尚未证明该披露量是最小的。
 
 **From factors to final words · 从因子到定点输出**
 
@@ -141,6 +190,7 @@ For 1, 3 and 4, `x` is the signed integer encoding in a `k+h+1` bit word. Exact 
 
 | Entry point · 入口 | Claim · 结论 |
 |---|---|
+| [`PortUC.Bridge.Staged.Operator.compose`, `Study.Papers.staged_compose`](../MpcUC/Upstream/Operators.lean) | Replace a fixed heterogeneous family in a call-bounded outer protocol with an existing ideal-hybrid realization. 示例把 SEAF 2 和 GEO 1 放在两个独立寻址的会话，外层须另证理想混合协议实现目标功能。 |
 | [`Study.Papers.accepted`, `replace`, `extend`](../MpcUC/Papers.lean) | Route SEAF 2 with GEO 1. Add any certified port via [`PortUC.Certified.substitute`](../MpcUC/Context.lean). 同一固定观察方下可再接入任一有证书的端口，复用上下文替换定理。 |
 | [`Study.Papers.messages`](../MpcUC/Papers.lean) | Interleave [SEAF 2](../MpcUC/SeafInteractive.lean) and [GEO 2](../MpcUC/GeoInteractive.lean) across session identifiers. 按理想调用粒度交错会话，OT 内部仍是原子操作。 |
 | [`Study.Papers.posterior`, `downstream`](../MpcUC/Upstream.lean) | CSLib secrecy for the finite uniform mask generator and zero statistical distance after randomized processing of paired outputs. 对实际均匀掩码生成器证明后验隐私，组合输出经随机后处理仍具有零统计距离。 |
