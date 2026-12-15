@@ -1,0 +1,48 @@
+Lean (version 4.37.0-rc2, arm64-apple-darwin24.6.0, commit 97c12b4b3a30da846df0acb6ea9bedffa21428ea, Release)
+Build completed successfully (7351 jobs).
+1
+2
+0
+1
+0
+7
+1 / 2
+Checked 73 project modules and 3948 declarations (1867 theorem constants including generated helpers).
+Transitive axioms: [propext, Classical.choice, Quot.sound]
+'Study.Papers.posterior' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Study.Papers.extend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Study.Papers.messages' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Study.Papers.downstream' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Study.SEAF.Upstream.seaf_joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Study.GEO.Lift.Upstream.replace_ot_sfe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Study.GEO.Lift.Upstream.honest_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Study.GEO.Analytic.endpoint_tapes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PortUC.Rejection.leaky_not_certified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PortUC.Rejection.fixedFalse_not_certified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Study.SEAF.Timing.cannot_delay_both' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Study.GEO.Shift.Timing.cannot_delay_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Study.Upstream.GMW.fresh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Study.Upstream.GMW.Secure.compose' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Study.Examples.Relu.secure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Study.Examples.Relu.unsigned_rejected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Study.SEAF.Circuit.fitted6_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Study.SEAF.Circuit.fitted7_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Study.GEO.Circuit.alg5_ulp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Study.GEO.Circuit.alg4_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Study.GEO.Circuit.alg5_table' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Study.GEO.Circuit.alg6_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Study.GEO.Analytic.endpoint_micro_ulp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Study.GEO.Analytic.range_tapes_ulp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Study.SEAF.Circuit.alg1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Study.SEAF.Circuit.alg2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Study.SEAF.Circuit.alg3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Study.SEAF.Circuit.alg4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Study.SEAF.Circuit.alg5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Study.SEAF.Circuit.alg6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Study.SEAF.Circuit.alg7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Study.GEO.Circuit.alg1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Study.GEO.Circuit.alg2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Study.GEO.Circuit.alg3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Study.GEO.Circuit.alg4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Study.GEO.Circuit.alg5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Study.GEO.Circuit.alg6' depends on axioms: [propext, Classical.choice, Quot.sound]

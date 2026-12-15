@@ -1,0 +1,32 @@
+import MpcUC
+
+/-!
+Run with `lake env lean Demo.lean`. The evaluations below execute finite
+word maps and a local schedule, separately from the UC existence proofs.
+-/
+set_option autoImplicit false
+open Study
+
+-- SEAF 2 packs [nonnegative, equals minus one] into one two-bit word.
+#eval (SEAF.Circuit.dreluNegone 7 (100#8, 155#8)).toNat
+#eval (SEAF.Circuit.dreluNegone 7 (100#8, 156#8)).toNat
+
+-- GEO 1 on two decompositions of the same signed plaintext zero.
+#eval (GEO.Circuit.impl1 3 6 (0#4, 0#4)).toNat
+#eval (GEO.Circuit.impl1 3 6 (1#4, 15#4)).toNat
+
+-- ReLU on −1 and +7, reconstructed after two private mask contributions.
+open Study.Upstream.GMW in
+def relu8 (a b : BitVec 8) : Int :=
+  let z := unpack (masked (Examples.Relu.impl 8) (submit (a,b) 13 245))
+  (z.1 + z.2).toInt
+
+#eval relu8 100 155
+#eval relu8 100 163
+#eval PortUC.exec (Mixed.real false) Demo.observer (Demo.schedule id)
+
+example : relu8 100 155 = 0 ∧ relu8 100 163 = 7 := by decide +kernel
+example : Upstream.GMW.Secure (SEAF.Circuit.dreluNegone 7) (SEAF.Circuit.dreluNegoneRef 7) :=
+  SEAF.Circuit.alg2 7
+example : Upstream.GMW.Secure (GEO.Circuit.impl1 3 6) (GEO.Circuit.ref1 3 6) :=
+  GEO.Circuit.alg1 3 6

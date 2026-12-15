@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="658" viewBox="0 0 1120 658" role="img" aria-labelledby="title desc">
+<title id="title">MPC-UC Lean 证明架构</title>
+<desc id="desc">SEAF 和 GEO 共用定长算子规范。三条证明路径分别验证 GMW 实现、协议视图和数值误差。</desc>
+<rect width="1120" height="658" fill="#f6f8fa" rx="18"/>
+<g font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<text x="32" y="43" font-size="24" font-weight="750" fill="#102c40">MPC-UC Lean</text>
+<text x="940" y="42" font-size="16" font-weight="600" fill="#486174">证明架构   /   01</text>
+<rect x="32" y="67" width="518" height="92" rx="12" fill="#ffffff" stroke="#cfdae1" stroke-width="1.5"/>
+<text x="55" y="102" font-size="21" font-weight="730" fill="#102c40">SEAF   /   01–07</text>
+<text x="55" y="135" font-size="19" font-weight="480" fill="#486174">区间判断 · 动态精度 · 激活函数</text>
+<path d="M291 160 V186" fill="none" stroke="#6c8496" stroke-width="2.4"/><path d="M285 183 l6 9 6 -9Z" fill="#6c8496"/>
+<rect x="570" y="67" width="518" height="92" rx="12" fill="#ffffff" stroke="#cfdae1" stroke-width="1.5"/>
+<text x="593" y="102" font-size="21" font-weight="730" fill="#102c40">GEO   /   01–06</text>
+<text x="593" y="135" font-size="19" font-weight="480" fill="#486174">MW · 除法 · 指数 · 正弦</text>
+<path d="M829 160 V186" fill="none" stroke="#6c8496" stroke-width="2.4"/><path d="M823 183 l6 9 6 -9Z" fill="#6c8496"/>
+<rect x="32" y="194" width="1056" height="111" rx="12" fill="#102c40" stroke="none" stroke-width="1.5"/>
+<text x="56" y="236" font-size="26" font-weight="690" fill="white">算子规范</text>
+<text x="56" y="274" font-size="21" font-weight="480" fill="#ccdfec">有序输入份额     /     有符号范围     /     舍入规则     /     输出格式     /     可披露信息</text>
+<path d="M201 305 V334" fill="none" stroke="#6c8496" stroke-width="2.4"/><path d="M195 331 l6 9 6 -9Z" fill="#6c8496"/>
+<rect x="32" y="342" width="338" height="250" rx="12" fill="white" stroke="#cfdae1" stroke-width="1.5"/>
+<rect x="33" y="343" width="336" height="59" rx="11" fill="#e5f6f0" stroke="none" stroke-width="1.5"/>
+<rect x="33" y="382" width="336" height="21" rx="0" fill="#e5f6f0" stroke="none" stroke-width="1.5"/>
+<text x="51" y="381" font-size="17" font-weight="700" fill="#056a64" font-family="SFMono-Regular, Consolas, Liberation Mono, monospace">01</text>
+<text x="88" y="381" font-size="22" font-weight="710" fill="#056a64">GMW 参考实现</text>
+<text x="51" y="436" font-size="19" font-weight="490" fill="#102c40">布尔电路综合</text>
+<text x="51" y="467" font-size="19" font-weight="490" fill="#102c40">被动 GMW · 理想 OT</text>
+<text x="51" y="510" font-size="19" font-weight="670" fill="#056a64" font-family="SFMono-Regular, Consolas, Liberation Mono, monospace">UC.Realizes</text>
+<path d="M51 532h300" stroke="#d7e1e6" stroke-width="1.4"/>
+<text x="51" y="568" font-size="18" font-weight="580" fill="#486174">CSLib + Frontier</text>
+<path d="M560 305 V334" fill="none" stroke="#6c8496" stroke-width="2.4"/><path d="M554 331 l6 9 6 -9Z" fill="#6c8496"/>
+<rect x="391" y="342" width="338" height="250" rx="12" fill="white" stroke="#cfdae1" stroke-width="1.5"/>
+<rect x="392" y="343" width="336" height="59" rx="11" fill="#eaf1fe" stroke="none" stroke-width="1.5"/>
+<rect x="392" y="382" width="336" height="21" rx="0" fill="#eaf1fe" stroke="none" stroke-width="1.5"/>
+<text x="410" y="381" font-size="17" font-weight="700" fill="#2655a3" font-family="SFMono-Regular, Consolas, Liberation Mono, monospace">02</text>
+<text x="447" y="381" font-size="22" font-weight="710" fill="#2655a3">协议视图</text>
+<text x="410" y="436" font-size="19" font-weight="490" fill="#102c40">本地模拟 · 交错会话</text>
+<text x="410" y="467" font-size="19" font-weight="490" fill="#102c40">联合分布 · OT 替换</text>
+<text x="410" y="510" font-size="19" font-weight="670" fill="#2655a3" font-family="SFMono-Regular, Consolas, Liberation Mono, monospace">Certified  /  Emulates</text>
+<path d="M410 532h300" stroke="#d7e1e6" stroke-width="1.4"/>
+<text x="410" y="568" font-size="18" font-weight="580" fill="#486174">PortUC + Frontier</text>
+<path d="M919 305 V334" fill="none" stroke="#6c8496" stroke-width="2.4"/><path d="M913 331 l6 9 6 -9Z" fill="#6c8496"/>
+<rect x="750" y="342" width="338" height="250" rx="12" fill="white" stroke="#cfdae1" stroke-width="1.5"/>
+<rect x="751" y="343" width="336" height="59" rx="11" fill="#fff1dc" stroke="none" stroke-width="1.5"/>
+<rect x="751" y="382" width="336" height="21" rx="0" fill="#fff1dc" stroke="none" stroke-width="1.5"/>
+<text x="769" y="381" font-size="17" font-weight="700" fill="#8a4819" font-family="SFMono-Regular, Consolas, Liberation Mono, monospace">03</text>
+<text x="806" y="381" font-size="22" font-weight="710" fill="#8a4819">数值精度</text>
+<text x="769" y="436" font-size="19" font-weight="490" fill="#102c40">定长算术 · 实数恒等式</text>
+<text x="769" y="467" font-size="19" font-weight="490" fill="#102c40">网格拟合 · 进位 · 舍入</text>
+<text x="769" y="510" font-size="19" font-weight="670" fill="#8a4819">ULP 误差界</text>
+<path d="M769 532h300" stroke="#d7e1e6" stroke-width="1.4"/>
+<text x="769" y="568" font-size="18" font-weight="580" fill="#486174">BitVec + Mathlib</text>
+<text x="32" y="631" font-size="18" font-weight="480" fill="#486174">每项定理均以对应的实现、理想资源与输入域为适用条件。</text>
+</g>
+</svg>

@@ -1,0 +1,23 @@
+name = "mpc-uc"
+version = "0.3.0"
+defaultTargets = ["MpcUC"]
+
+[leanOptions]
+warningAsError = true
+autoImplicit = false
+
+# Direct import of CSLib's Scheme and probability interfaces.
+[[require]]
+name = "cslib"
+git = "https://github.com/leanprover/cslib"
+rev = "25276c4f91decbefca686493af028a1319b293a0"
+
+# The MPC and UC developments currently live in Frontier.
+[[require]]
+name = "cslib-frontier"
+git = "https://github.com/cslib-community/cslib-frontier"
+rev = "7c25159ebb6c524deab1ccb0128ec99b9b4c1baf"
+
+[[lean_lib]]
+name = "MpcUC"
+allowNonModules = true
