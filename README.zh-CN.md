@@ -1,8 +1,8 @@
-# MPC-UC Lean
+# MPC secure inference UC lean
 
 **用 Lean 4 证明安全推理算子的正确性与通用可组合（UC）安全** · [English](README.md) · [协议作者指南](docs/AUTHORING.zh-CN.md) · [证明索引](docs/PROOFS.md) · [依赖与引用](docs/REFERENCES.md) · [未来工作](#未来工作)
 
-MPC-UC Lean 面向设计和验证多方安全计算（MPC）推理协议的开发者。当前支持**两方推理**。先为算子定义理想功能，证明具体协议在允许的披露范围内实现它。上层协议只需针对理想功能证明一次，就能通过组合定理复用符合接口的实现。
+MPC secure inference UC lean 面向设计和验证多方安全计算（MPC）推理协议的开发者。当前支持**两方推理**。先为算子定义理想功能，证明具体协议在允许的披露范围内实现它。上层协议只需针对理想功能证明一次，就能通过组合定理复用符合接口的实现。
 
 例如，替换一层中的定点乘法协议时，上层证明可以继续使用原来的理想乘法。新实现须满足原有的输入、输出和披露时序约定。如果截断方式或输出精度改变，就要重新检查数值误差界。
 
@@ -24,8 +24,8 @@ MPC-UC Lean 面向设计和验证多方安全计算（MPC）推理协议的开�
 安装 Git 和 [elan](https://github.com/leanprover/elan)。私有审阅期间需要仓库读权限。Mathlib 缓存下载可选。使用源码包时，在解压目录从第三行开始。
 
 ```sh
-git clone https://github.com/geralt-tian/mpc-uc-lean.git
-cd mpc-uc-lean
+git clone https://github.com/geralt-tian/MPC-secure-inference-UC-lean.git
+cd MPC-secure-inference-UC-lean
 lake exe cache get
 lake build
 cp -i MpcUC/Examples/PrivateAnd.lean MyGate.lean

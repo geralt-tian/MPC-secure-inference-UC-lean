@@ -3,7 +3,7 @@
 <desc id="desc">先定义算子的行为，再选择分阶段协议或掩码电路，使用对应的组合定理。对重构结果另证数值性质。</desc>
 <rect width="1120" height="638" rx="18" fill="#f4f7fa"/>
 <g font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
-<text x="28" y="39" font-weight="760" font-size="24" fill="#102c40">MPC-UC Lean</text>
+<text x="28" y="39" font-weight="760" font-size="24" fill="#102c40">MPC secure inference UC lean</text>
 <text x="1092" y="39" font-weight="550" font-size="17" fill="#40596d" text-anchor="end">Lean 4   /   CSLib   /   CSLib Frontier   /   Mathlib</text>
 <rect x="28" y="60" width="1064" height="110" rx="13" fill="#102c40" stroke="none" stroke-width="1.5"/>
 <text x="53" y="104" font-weight="700" font-size="28" fill="white">定义算子的行为</text>

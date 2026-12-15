@@ -3,7 +3,7 @@
 <desc id="desc">Describe the operator. Prove staged security or realize a masked Boolean circuit. Each path has a composition theorem for its interface. Prove numerical guarantees separately for the reconstructed result.</desc>
 <rect width="1120" height="638" rx="18" fill="#f4f7fa"/>
 <g font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
-<text x="28" y="39" font-weight="760" font-size="24" fill="#102c40">MPC-UC Lean</text>
+<text x="28" y="39" font-weight="760" font-size="24" fill="#102c40">MPC secure inference UC lean</text>
 <text x="1092" y="39" font-weight="550" font-size="17" fill="#40596d" text-anchor="end">Lean 4   /   CSLib   /   CSLib Frontier   /   Mathlib</text>
 <rect x="28" y="60" width="1064" height="110" rx="13" fill="#102c40" stroke="none" stroke-width="1.5"/>
 <text x="53" y="104" font-weight="700" font-size="28" fill="white">Specify the operator</text>

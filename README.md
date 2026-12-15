@@ -1,8 +1,8 @@
-# MPC-UC Lean
+# MPC secure inference UC lean
 
 **A Lean 4 framework for proving correctness and universally composable (UC) security in MPC inference** · [简体中文](README.zh-CN.md) · [Prove your protocol](docs/AUTHORING.md) · [Proof index](docs/PROOFS.md) · [Sources and attribution](docs/REFERENCES.md) · [Future work](#future-work)
 
-MPC-UC Lean helps protocol authors verify **two-party inference** one operator at a time. Specify the ideal functionality, prove that the protocol realizes it with the permitted disclosures, then reuse the proof inside a verified caller.
+MPC secure inference UC lean helps protocol authors verify **two-party inference** one operator at a time. Specify the ideal functionality, prove that the protocol realizes it with the permitted disclosures, then reuse the proof inside a verified caller.
 
 For example, a layer can be proved secure using ideal fixed-point multiplication. To switch multiplication protocols, prove the new implementation meets the same input, output and disclosure rules. If the change affects truncation or precision, revisit the numerical bound as well.
 
@@ -24,8 +24,8 @@ The first two paths have different ideal interfaces. Use GMW to establish a refe
 Install Git and [elan](https://github.com/leanprover/elan). The private review build requires repository access. The Mathlib cache download is optional. From a source archive, enter the extracted directory and start at the third line.
 
 ```sh
-git clone https://github.com/geralt-tian/mpc-uc-lean.git
-cd mpc-uc-lean
+git clone https://github.com/geralt-tian/MPC-secure-inference-UC-lean.git
+cd MPC-secure-inference-UC-lean
 lake exe cache get
 lake build
 cp -i MpcUC/Examples/PrivateAnd.lean MyGate.lean
