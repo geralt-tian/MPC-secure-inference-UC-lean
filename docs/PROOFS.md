@@ -1,6 +1,19 @@
 # Proof index · 证明索引
 
-[English overview](../README.md) · [中文概览](../README.zh-CN.md) · [Staged UC · 分阶段 UC](#staged) · [GMW UC](#gmw) · [SEAF](#seaf) · [GEO](#geo) · [Composition · 组合](#composition) · [Regression tests · 回归测试](#regressions)
+[English overview](../README.md) · [中文概览](../README.zh-CN.md) · [Framework · 通用框架](#framework) · [Staged UC · 分阶段 UC](#staged) · [GMW UC](#gmw) · [SEAF](#seaf) · [GEO](#geo) · [Composition · 组合](#composition) · [Regression tests · 回归测试](#regressions)
+
+<a id="framework"></a>
+## Framework · 通用框架
+
+Start with [public scaling and share refresh](examples/Refresh.lean). The tutorial derives a two-party protocol certificate and a composition theorem for sessions of different widths. The dealer supplies fresh shares of zero at completion. Run `lake env lean -DwarningAsError=true docs/examples/Refresh.lean` after `lake build`.
+
+[公开系数乘法与份额刷新](examples/Refresh.lean)演示了如何证明两方协议，再组合不同字长的会话。这里假设理想分发方在完成时提供新鲜的零份额。教程单独编译，声明位于 `Tutorial.Refresh` 命名空间中。
+
+| Reusable interface · 可复用接口 | Example · 用法 |
+|---|---|
+| [`PortUC.Spec`, `Certified`](../MpcUC/Operator.lean) · [`LocalLaw.delay`](../MpcUC/Stages.lean) | `reconstruct`, `joint`, `plan`, `certified` establish reconstruction, joint simulation and timing. 证明重构公式、联合分布及披露时序。 |
+| [`Operator.realization`, `Operator.compose`](../MpcUC/Upstream/Operators.lean) · [`run_correct`](../MpcUC/Upstream/Run.lean) | `secure_exact`, `honest_output`, `compose` cover zero distinguishing error, private polls and caller reuse. 零区分误差、私有轮询和调用者复用分别证明。 |
+| [`Study.Upstream.GMW.certify`](../MpcUC/Upstream/GMW.lean) | [`Study.Examples.Relu.secure`, `result`, `unsigned_rejected`](../MpcUC/Examples/Relu.lean) provide a signed circuit example and a counterexample. 有符号 ReLU 的电路证明及无符号反例。 |
 
 Run `#check` after `import MpcUC`. The SEAF and GEO sections omit the prefixes `Study.SEAF.` and `Study.GEO.` respectively. The links open the corresponding definitions and proofs.
 
@@ -9,6 +22,11 @@ Run `#check` after `import MpcUC`. The SEAF and GEO sections omit the prefixes `
 ```lean
 import MpcUC
 
+#check PortUC.Spec.ofShares
+#check PortUC.LocalLaw.delay
+#check PortUC.Bridge.Staged.Operator.compose
+#check Study.Upstream.GMW.certify
+#check Study.Examples.Relu.secure
 #check Study.SEAF.Circuit.alg7
 #check Study.SEAF.Circuit.fitted7_error
 #check Study.GEO.Lift.Upstream.replace_ot_sfe

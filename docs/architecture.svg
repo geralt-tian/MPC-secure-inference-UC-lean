@@ -1,54 +1,56 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="658" viewBox="0 0 1120 658" role="img" aria-labelledby="title desc">
-<title id="title">MPC-UC Lean proof architecture</title>
-<desc id="desc">SEAF and GEO share a word-level specification. Three distinct proof paths treat GMW realization, staged UC realization, and numerical accuracy.</desc>
-<rect width="1120" height="658" fill="#f6f8fa" rx="18"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="638" viewBox="0 0 1120 638" role="img" aria-labelledby="title desc">
+<title id="title">Proofs for secure inference operators</title>
+<desc id="desc">Describe the operator. Prove staged security or realize a masked Boolean circuit. Each path has a composition theorem for its interface. Prove numerical guarantees separately for the reconstructed result.</desc>
+<rect width="1120" height="638" rx="18" fill="#f4f7fa"/>
 <g font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
-<text x="32" y="43" font-size="24" font-weight="750" fill="#102c40">MPC-UC Lean</text>
-<text x="851" y="42" font-size="16" font-weight="600" fill="#486174">PROOF ARCHITECTURE   /   01</text>
-<rect x="32" y="67" width="518" height="92" rx="12" fill="#ffffff" stroke="#cfdae1" stroke-width="1.5"/>
-<text x="55" y="102" font-size="21" font-weight="730" fill="#102c40">SEAF   /   01–07</text>
-<text x="55" y="135" font-size="19" font-weight="480" fill="#486174">Intervals · dynamic precision · activations</text>
-<path d="M291 160 V186" fill="none" stroke="#6c8496" stroke-width="2.4"/><path d="M285 183 l6 9 6 -9Z" fill="#6c8496"/>
-<rect x="570" y="67" width="518" height="92" rx="12" fill="#ffffff" stroke="#cfdae1" stroke-width="1.5"/>
-<text x="593" y="102" font-size="21" font-weight="730" fill="#102c40">GEO   /   01–06</text>
-<text x="593" y="135" font-size="19" font-weight="480" fill="#486174">MW · division · exponential · sine</text>
-<path d="M829 160 V186" fill="none" stroke="#6c8496" stroke-width="2.4"/><path d="M823 183 l6 9 6 -9Z" fill="#6c8496"/>
-<rect x="32" y="194" width="1056" height="111" rx="12" fill="#102c40" stroke="none" stroke-width="1.5"/>
-<text x="56" y="236" font-size="26" font-weight="690" fill="white">Operator specification</text>
-<text x="56" y="274" font-size="21" font-weight="480" fill="#ccdfec">Ordered shares   /   signed range   /   rounding   /   output format   /   permitted disclosures</text>
-<path d="M201 305 V334" fill="none" stroke="#6c8496" stroke-width="2.4"/><path d="M195 331 l6 9 6 -9Z" fill="#6c8496"/>
-<rect x="32" y="342" width="338" height="250" rx="12" fill="white" stroke="#cfdae1" stroke-width="1.5"/>
-<rect x="33" y="343" width="336" height="59" rx="11" fill="#e5f6f0" stroke="none" stroke-width="1.5"/>
-<rect x="33" y="382" width="336" height="21" rx="0" fill="#e5f6f0" stroke="none" stroke-width="1.5"/>
-<text x="51" y="381" font-size="17" font-weight="700" fill="#056a64" font-family="SFMono-Regular, Consolas, Liberation Mono, monospace">01</text>
-<text x="88" y="381" font-size="22" font-weight="710" fill="#056a64">GMW reference</text>
-<text x="51" y="436" font-size="19" font-weight="490" fill="#102c40">Boolean circuit synthesis</text>
-<text x="51" y="467" font-size="19" font-weight="490" fill="#102c40">Passive GMW · ideal OT</text>
-<text x="51" y="510" font-size="19" font-weight="670" fill="#056a64" font-family="SFMono-Regular, Consolas, Liberation Mono, monospace">UC.Realizes</text>
-<path d="M51 532h300" stroke="#d7e1e6" stroke-width="1.4"/>
-<text x="51" y="568" font-size="18" font-weight="580" fill="#486174">CSLib + CSLib Frontier</text>
-<path d="M560 305 V334" fill="none" stroke="#6c8496" stroke-width="2.4"/><path d="M554 331 l6 9 6 -9Z" fill="#6c8496"/>
-<rect x="391" y="342" width="338" height="250" rx="12" fill="white" stroke="#cfdae1" stroke-width="1.5"/>
-<rect x="392" y="343" width="336" height="59" rx="11" fill="#eaf1fe" stroke="none" stroke-width="1.5"/>
-<rect x="392" y="382" width="336" height="21" rx="0" fill="#eaf1fe" stroke="none" stroke-width="1.5"/>
-<text x="410" y="381" font-size="17" font-weight="700" fill="#2655a3" font-family="SFMono-Regular, Consolas, Liberation Mono, monospace">02</text>
-<text x="447" y="381" font-size="22" font-weight="710" fill="#2655a3">Staged UC</text>
-<text x="410" y="436" font-size="19" font-weight="490" fill="#102c40">Private inputs · one view</text>
-<text x="410" y="467" font-size="19" font-weight="490" fill="#102c40">Online simulator · kernel</text>
-<text x="410" y="510" font-size="19" font-weight="670" fill="#2655a3" font-family="SFMono-Regular, Consolas, Liberation Mono, monospace">Certified → Realizes</text>
-<path d="M410 532h300" stroke="#d7e1e6" stroke-width="1.4"/>
-<text x="410" y="568" font-size="18" font-weight="580" fill="#486174">PortUC + CSLib Frontier</text>
-<path d="M919 305 V334" fill="none" stroke="#6c8496" stroke-width="2.4"/><path d="M913 331 l6 9 6 -9Z" fill="#6c8496"/>
-<rect x="750" y="342" width="338" height="250" rx="12" fill="white" stroke="#cfdae1" stroke-width="1.5"/>
-<rect x="751" y="343" width="336" height="59" rx="11" fill="#fff1dc" stroke="none" stroke-width="1.5"/>
-<rect x="751" y="382" width="336" height="21" rx="0" fill="#fff1dc" stroke="none" stroke-width="1.5"/>
-<text x="769" y="381" font-size="17" font-weight="700" fill="#8a4819" font-family="SFMono-Regular, Consolas, Liberation Mono, monospace">03</text>
-<text x="806" y="381" font-size="22" font-weight="710" fill="#8a4819">Accuracy</text>
-<text x="769" y="436" font-size="19" font-weight="490" fill="#102c40">Word arithmetic · real laws</text>
-<text x="769" y="467" font-size="19" font-weight="490" fill="#102c40">Grid fit · carry · rounding</text>
-<text x="769" y="510" font-size="19" font-weight="670" fill="#8a4819">ULP bounds</text>
-<path d="M769 532h300" stroke="#d7e1e6" stroke-width="1.4"/>
-<text x="769" y="568" font-size="18" font-weight="580" fill="#486174">BitVec + Mathlib</text>
-<text x="32" y="631" font-size="18" font-weight="480" fill="#486174">Composition uses whole operators. Check each disclosure schedule and numerical domain.</text>
+<text x="28" y="39" font-weight="760" font-size="24" fill="#102c40">MPC-UC Lean</text>
+<text x="1092" y="39" font-weight="550" font-size="17" fill="#40596d" text-anchor="end">Lean 4   /   CSLib   /   CSLib Frontier   /   Mathlib</text>
+<rect x="28" y="60" width="1064" height="110" rx="13" fill="#102c40" stroke="none" stroke-width="1.5"/>
+<text x="53" y="104" font-weight="700" font-size="28" fill="white">Specify the operator</text>
+<text x="53" y="142" font-weight="470" font-size="21" fill="#d3e5ee">Input shares   ·   word width and scale   ·   output law   ·   disclosure schedule   ·   error units</text>
+<path fill="none" stroke="#627c8e" stroke-width="2.25" d="M200 170V197"/><path fill="#627c8e" d="M194 195h12l-6 9Z"/>
+<rect x="28" y="206" width="344" height="231" rx="13" fill="white" stroke="#c9d8e2" stroke-width="1.5"/>
+<rect x="29" y="207" width="342" height="55" rx="12" fill="#dcf3ee" stroke="none" stroke-width="1.5"/>
+<rect x="29" y="237" width="342" height="25" rx="0" fill="#dcf3ee" stroke="none" stroke-width="1.5"/>
+<text x="48" y="243" font-weight="740" font-size="16" fill="#00655b" font-family="SFMono-Regular, Consolas, Liberation Mono, monospace">01</text>
+<text x="86" y="243" font-weight="700" font-size="23" fill="#00655b">Staged protocol</text>
+<text x="49" y="298" font-weight="500" font-size="19" fill="#102c40">Private inputs and views</text>
+<text x="49" y="326" font-weight="500" font-size="19" fill="#102c40">Simulate either party</text>
+<text x="49" y="362" font-weight="500" font-size="17" fill="#40596d" font-family="SFMono-Regular, Consolas, Liberation Mono, monospace">Spec  ·  Port  ·  Inputs</text>
+<path stroke="#d6e1e8" stroke-width="1.5" d="M49 382 h302"/>
+<text x="49" y="417" font-weight="670" font-size="19" fill="#00655b" font-family="SFMono-Regular, Consolas, Liberation Mono, monospace">Certified → Operator</text>
+<path fill="none" stroke="#627c8e" stroke-width="2.25" d="M200 438V465"/><path fill="#627c8e" d="M194 463h12l-6 9Z"/>
+<path fill="none" stroke="#627c8e" stroke-width="2.25" d="M560 170V197"/><path fill="#627c8e" d="M554 195h12l-6 9Z"/>
+<rect x="388" y="206" width="344" height="231" rx="13" fill="white" stroke="#c9d8e2" stroke-width="1.5"/>
+<rect x="389" y="207" width="342" height="55" rx="12" fill="#e3edff" stroke="none" stroke-width="1.5"/>
+<rect x="389" y="237" width="342" height="25" rx="0" fill="#e3edff" stroke="none" stroke-width="1.5"/>
+<text x="408" y="243" font-weight="740" font-size="16" fill="#1d50a0" font-family="SFMono-Regular, Consolas, Liberation Mono, monospace">02</text>
+<text x="446" y="243" font-weight="700" font-size="23" fill="#1d50a0">GMW circuit</text>
+<text x="409" y="298" font-weight="500" font-size="19" fill="#102c40">Fixed-width reference map</text>
+<text x="409" y="326" font-weight="500" font-size="19" fill="#102c40">Prove equality on all inputs</text>
+<text x="409" y="362" font-weight="500" font-size="17" fill="#40596d" font-family="SFMono-Regular, Consolas, Liberation Mono, monospace">WordFn  ·  certify</text>
+<path stroke="#d6e1e8" stroke-width="1.5" d="M409 382 h302"/>
+<text x="409" y="417" font-weight="670" font-size="19" fill="#1d50a0" font-family="SFMono-Regular, Consolas, Liberation Mono, monospace">GMW.Secure</text>
+<path fill="none" stroke="#627c8e" stroke-width="2.25" d="M560 438V465"/><path fill="#627c8e" d="M554 463h12l-6 9Z"/>
+<path fill="none" stroke="#627c8e" stroke-width="2.25" d="M920 170V197"/><path fill="#627c8e" d="M914 195h12l-6 9Z"/>
+<rect x="748" y="206" width="344" height="231" rx="13" fill="white" stroke="#c9d8e2" stroke-width="1.5"/>
+<rect x="749" y="207" width="342" height="55" rx="12" fill="#faedd9" stroke="none" stroke-width="1.5"/>
+<rect x="749" y="237" width="342" height="25" rx="0" fill="#faedd9" stroke="none" stroke-width="1.5"/>
+<text x="768" y="243" font-weight="740" font-size="16" fill="#88450d" font-family="SFMono-Regular, Consolas, Liberation Mono, monospace">03</text>
+<text x="806" y="243" font-weight="700" font-size="23" fill="#88450d">Numerical proof</text>
+<text x="769" y="298" font-weight="500" font-size="19" fill="#102c40">Reconstruct the output</text>
+<text x="769" y="326" font-weight="500" font-size="19" fill="#102c40">Bound overflow and rounding</text>
+<text x="769" y="362" font-weight="500" font-size="17" fill="#40596d" font-family="SFMono-Regular, Consolas, Liberation Mono, monospace">BitVec  ·  Int  ·  ℝ</text>
+<path stroke="#d6e1e8" stroke-width="1.5" d="M769 382 h302"/>
+<text x="769" y="417" font-weight="670" font-size="19" fill="#88450d">Exact value or error bound</text>
+<path fill="none" stroke="#627c8e" stroke-width="2.25" d="M920 438V465"/><path fill="#627c8e" d="M914 463h12l-6 9Z"/>
+<rect x="28" y="474" width="704" height="138" rx="13" fill="#e5eff5" stroke="#c9d8e2" stroke-width="1.5"/>
+<text x="50" y="513" font-weight="710" font-size="23" fill="#102c40">UC composition</text>
+<text x="50" y="548" font-weight="480" font-size="19" fill="#102c40">Reuse the caller’s ideal proof and call bound.</text>
+<text x="50" y="585" font-weight="630" font-size="19" fill="#18486a" font-family="SFMono-Regular, Consolas, Liberation Mono, monospace">Operator.compose    /    Secure.compose</text>
+<rect x="748" y="474" width="344" height="138" rx="13" fill="#fff8ee" stroke="#ead9c5" stroke-width="1.5"/>
+<text x="770" y="513" font-weight="710" font-size="23" fill="#88450d">Output guarantee</text>
+<text x="770" y="548" font-weight="480" font-size="19" fill="#102c40">State the input domain and</text>
+<text x="770" y="577" font-weight="480" font-size="19" fill="#102c40">precision for each bound.</text>
 </g>
 </svg>
