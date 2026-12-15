@@ -1,6 +1,6 @@
 # MPC-UC Lean
 
-**A Lean 4 framework for proving correctness and universally composable (UC) security in MPC inference** · [简体中文](README.zh-CN.md) · [Proof index](docs/PROOFS.md) · [Sources and attribution](docs/REFERENCES.md)
+**A Lean 4 framework for proving correctness and universally composable (UC) security in MPC inference** · [简体中文](README.zh-CN.md) · [Proof index](docs/PROOFS.md) · [Sources and attribution](docs/REFERENCES.md) · [Future work](#future-work)
 
 MPC-UC Lean helps protocol authors verify **two-party inference** one operator at a time. Specify the ideal functionality, prove that the protocol realizes it with the permitted disclosures, then reuse the proof inside a verified caller.
 
@@ -146,13 +146,40 @@ The [verification script](verify.sh) builds the project, runs [Demo.lean](Demo.l
 
 This library maintains inference interfaces, simulations, numerical bounds and adapters. CSLib supplies sharing, probability and synthesis. Frontier supplies MPC and UC theorems. Mathlib provides real analysis. The [citation guide](docs/REFERENCES.md) credits the upstream authors, links their theorems and Apache-2.0 notices, and lists the related papers. Cite the declaration, assumptions and repository commit you used.
 
-## Roadmap
+<a id="roadmap"></a>
 
-- Extend the **operator library** with reusable arithmetic and Boolean share conversion, comparison, truncation, lookup, multiplication, matrix products, convolution and pooling.
-- Verify **inference pipelines** with activations, reciprocal, inverse square root, softmax, normalization and attention. Propagate ranges and errors across layers.
-- Connect **protocols and implementations** through message-level schedules, deployed coefficient tables and code traces. Account for communication and rounds separately.
-- Extend **security models** with preprocessing and reuse conditions. Compare OT, VOLE and triple-based protocols and develop guarantees for malicious adversaries, more parties and computational security.
+## Future Work
 
+Our next goal is to prove **UC security and end-to-end correctness for inference graphs across MPC frameworks**. Our first test is a fully connected layer with private input `x` and private weights `W`. Can we replace CrypTen’s ReLU with SCI’s implementation and reuse the proof of the layer?
+
+```text
+(x, W) → secure matrix product → fixed-point rescaling → ReLU → authorized output
+```
+
+These are **planned proofs**. For each graph we will pin a source revision, backend and precision, then specify who holds the inputs and who receives the result.
+
+| Target | First Lean proofs | What the graph will test |
+| --- | --- | --- |
+| [CrypTen][crypten] | Prove signed ReLU via arithmetic and Boolean share conversion. Add matrix multiplication with fresh ideal Beaver triples. | For the layer above, account for [each party rounding its own share toward zero][rescale], including wraparound and its effect on the sign. |
+| [SHAFT][shaft] | Reuse compatible CrypTen operators. Formalize [clipped ODE softmax and Fourier-based GELU][shaft-paper]. | Prove a Transformer block in stages, starting with `softmax(QKᵀ / √d) V`. Bound clipping, approximation and fixed-point errors separately. |
+| [EzPC / SCI][sci] | Model comparison, ReLU and truncation in the [CrypTFlow2][ctf2] ring backend with ideal oblivious transfer (OT). | Substitute ReLU in the fully connected layer above, then verify a block with convolution and pooling. |
+
+### What counts as verified?
+
+1. **UC security.** Start with two parties and at most one static semi-honest corruption. Specify public shapes, disclosures, timing and preprocessing assumptions. Prove that each protocol realizes its ideal functionality and that the graph is secure with ideal calls. Apply [`Operator.compose`](MpcUC/Upstream/Operators.lean) only after checking interface compatibility and call bounds.
+2. **Correctness.** Prove that the reconstructed output meets an independent fixed-point specification. For approximate operators, first prove that the protocol computes the specified approximation. Under explicit input ranges and no-overflow conditions, bound the final decoded error against the real-valued reference across layers. Where rounding is randomized, quantify the failure probability.
+3. **Implementation coverage.** Publish the Lean theorems and their assumptions alongside tests against the pinned code. Report message-level proofs and code correspondence separately. A proof with ideal triples or OT leaves the concrete provider outside its scope.
+
+**Cross-framework reuse** requires both implementations to meet the same ideal specification, including share distributions, scale and disclosure timing. Even if two ReLU protocols reconstruct the same value, revealing a sign bit that the specification keeps private would prevent direct reuse of the privacy proof.
+
+Longer term, we plan to cover private lookup, reciprocal, inverse square root and normalization, verify deployed coefficient tables, and track communication volume and rounds. We will also study VOLE-based preprocessing, malicious security, protocols with more parties and computational UC.
+
+[crypten]: https://github.com/facebookresearch/CrypTen
+[rescale]: https://github.com/facebookresearch/CrypTen/blob/32be920c3891112dcc5c6079477364630b069d64/crypten/mpc/primitives/arithmetic.py#L406-L466
+[shaft]: https://github.com/andeskyl/SHAFT
+[shaft-paper]: https://www.ndss-symposium.org/ndss-paper/shaft-secure-handy-accurate-and-fast-transformer-inference/
+[sci]: https://github.com/mpc-msri/EzPC/blob/master/SCI/README.md
+[ctf2]: https://arxiv.org/abs/2010.06457
 [cs]: https://github.com/leanprover/cslib/tree/25276c4f91decbefca686493af028a1319b293a0
 [fr]: https://github.com/cslib-community/cslib-frontier/tree/7c25159ebb6c524deab1ccb0128ec99b9b4c1baf
 [ml]: https://github.com/leanprover-community/mathlib4/tree/0c200c9b54fe785fbaeea52be8f47c60245788bc

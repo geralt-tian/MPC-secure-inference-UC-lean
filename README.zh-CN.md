@@ -1,6 +1,6 @@
 # MPC-UC Lean
 
-**用 Lean 4 证明安全推理算子的正确性与通用可组合（UC）安全** · [English](README.md) · [证明索引](docs/PROOFS.md) · [依赖与引用](docs/REFERENCES.md)
+**用 Lean 4 证明安全推理算子的正确性与通用可组合（UC）安全** · [English](README.md) · [证明索引](docs/PROOFS.md) · [依赖与引用](docs/REFERENCES.md) · [未来工作](#未来工作)
 
 MPC-UC Lean 面向设计和验证多方安全计算（MPC）推理协议的开发者。当前支持**两方推理**。先为算子定义理想功能，证明具体协议在允许的披露范围内实现它。上层协议只需针对理想功能证明一次，就能通过组合定理复用符合接口的实现。
 
@@ -148,13 +148,40 @@ UC 组合保留给定理想功能的安全结论。跨层推理时，还要证�
 
 本库维护推理算子的接口、模拟证明、数值界与适配层。CSLib 提供秘密分享、概率和电路综合，Frontier 提供 MPC 与 UC 定理，Mathlib 提供实分析。[引用指南](docs/REFERENCES.md)列出上游贡献者、定理链接、Apache-2.0 许可和相关论文。引用时请注明所用定理、前提和本库提交号。
 
-## 后续计划
+<a id="后续计划"></a>
 
-- 扩展**基础算子**，统一算术与布尔分享转换、比较、截断、查表、乘法、矩阵乘、卷积与池化的可复用接口。
-- 验证**完整推理流程**，组合激活函数、倒数、平方根倒数、softmax、归一化与注意力，逐层传递范围和误差界。
-- 连接**协议与实现**，把原子调用细化到消息级，验证实际系数表和代码执行轨迹，分别核算通信量与轮数。
-- 扩展**安全模型**，形式化预处理和复用条件，比较 OT、VOLE 与乘法三元组实现，逐步覆盖恶意安全、多方协议和计算安全。
+## 未来工作
 
+下一步，我们计划用 Lean 证明**不同 MPC 框架中推理计算图的 UC 安全性和端到端正确性**。首个例子是一个带 ReLU 的全连接层，输入 `x` 和权重 `W` 都保密。把 CrypTen 的 ReLU 换成 SCI 的实现后，能否复用整层的证明？
+
+```text
+(x, W) → 安全矩阵乘法 → 恢复定点缩放因子 → ReLU → 仅向授权方交付结果
+```
+
+以下均为**待验证目标**。针对每张计算图，我们会固定源码版本、协议后端和数值精度，写明谁持有输入、谁能看到输出。
+
+| 目标框架 | 首批 Lean 证明 | 在计算图中检验什么 |
+| --- | --- | --- |
+| [CrypTen][crypten] | 通过算术与布尔分享之间的转换证明有符号 ReLU，再用理想预处理提供的一次性 Beaver 三元组证明矩阵乘法。 | 分析[双方各自对份额向零截断][rescale]时的重构误差，以及回绕对 ReLU 符号判断的影响。 |
+| [SHAFT][shaft] | 复用接口兼容的 CrypTen 算子，形式化[带输入裁剪的常微分方程（ODE）Softmax 和基于傅里叶级数的 GELU][shaft-paper]。 | 从注意力计算 `softmax(QKᵀ / √d) V` 开始，逐步验证一个 Transformer 块，分别估计裁剪、函数近似和定点运算的误差。 |
+| [EzPC / SCI][sci] | 在理想不经意传输（OT）假设下，形式化 [CrypTFlow2][ctf2] 环上计算后端的比较、ReLU 和截断协议。 | 先在上述全连接层中替换 ReLU，再验证包含卷积和池化的计算块。 |
+
+### 怎样才算通过验证？
+
+1. **UC 安全性**。先考虑两方半诚实模型，至多一方被静态腐化。明确预处理假设、公开的张量形状和其他信息的披露时机。证明各协议实现对应的理想功能，再证明调用这些理想功能的计算图是安全的。核对接口兼容性和调用次数上界后，用 [`Operator.compose`](MpcUC/Upstream/Operators.lean) 组合。
+2. **正确性**。证明输出份额的重构值符合独立的定点规格。对近似算子，先证明协议实现了指定的近似函数，再在给定输入范围和无溢出条件下，逐层推导最终解码值相对实数参考函数的误差界。涉及随机舍入时，给出误差超界的概率。
+3. **实现覆盖范围**。同时列出 Lean 定理、证明前提及指定版本源码的对照测试结果。单独标明逐消息协议和源码一致性的证明进度。使用理想三元组或理想 OT 的定理只覆盖该假设下的计算，具体提供方仍需单独验证。
+
+**跨框架复用的判据**是两个实现满足同一理想功能，包括份额分布、缩放因子和披露时机。即使两个 ReLU 都能重构出相同的明文值，如果其中一个提前公开了规格要求保密的输入符号位，就无法直接复用原有的隐私证明。
+
+后续将扩展到私密查表、倒数、平方根倒数和归一化，验证部署使用的系数表，统计通信量和轮数。安全模型方面将研究基于 VOLE 的预处理、恶意安全、多方协议和计算 UC 安全。
+
+[crypten]: https://github.com/facebookresearch/CrypTen
+[rescale]: https://github.com/facebookresearch/CrypTen/blob/32be920c3891112dcc5c6079477364630b069d64/crypten/mpc/primitives/arithmetic.py#L406-L466
+[shaft]: https://github.com/andeskyl/SHAFT
+[shaft-paper]: https://www.ndss-symposium.org/ndss-paper/shaft-secure-handy-accurate-and-fast-transformer-inference/
+[sci]: https://github.com/mpc-msri/EzPC/blob/master/SCI/README.md
+[ctf2]: https://arxiv.org/abs/2010.06457
 [cs]: https://github.com/leanprover/cslib/tree/25276c4f91decbefca686493af028a1319b293a0
 [fr]: https://github.com/cslib-community/cslib-frontier/tree/7c25159ebb6c524deab1ccb0128ec99b9b4c1baf
 [ml]: https://github.com/leanprover-community/mathlib4/tree/0c200c9b54fe785fbaeea52be8f47c60245788bc
