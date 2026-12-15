@@ -5,7 +5,16 @@
 <a id="framework"></a>
 ## Framework · 通用框架
 
-Start with [public scaling and share refresh](examples/Refresh.lean). The tutorial derives a two-party protocol certificate and a composition theorem for sessions of different widths. The dealer supplies fresh shares of zero at completion. Run `lake env lean -DwarningAsError=true docs/examples/Refresh.lean` after `lake build`.
+[Author guide](AUTHORING.md) · [协议作者指南](AUTHORING.zh-CN.md)
+
+| Proof obligation · 证明义务 | Lean declarations · 声明 |
+|---|---|
+| [Local input at start and local output at finish · 分阶段本方披露](../MpcUC/Authoring.lean) | `PortUC.Bridge.Staged.Contract.honest`, `Matches`, `certify`, `operator`, `early_eq` |
+| [Exact checks on finite coin trees · 有限随机树精确检查](../MpcUC/Diagnostics.lean) | `PortUC.Draw.difference_sound`, `difference_none_iff`, `PortUC.Bridge.Staged.Contract.mismatch`, `matches_iff` |
+| [Private AND using one ideal OT · 使用一次理想 OT 的私有 AND](../MpcUC/Examples/PrivateAnd.lean) | `Examples.PrivateAnd.correct`, `honest`, `joint`, `certified`, `secure` |
+| [Failed arithmetic, distribution, disclosure or simulator · 算术、分布、披露或模拟器错误](../MpcUC/Examples/PrivateAndFailures.lean) | `Examples.PrivateAnd.swapped_incorrect`, `fixed_rejected`, `broadcast_rejected`, `bad_plan_rejected`, `checked_joint` |
+
+For a symbolic word proof, see [public scaling and share refresh](examples/Refresh.lean). The tutorial derives a two-party protocol certificate and a composition theorem for sessions of different widths. The dealer supplies fresh shares of zero at completion. Run `lake env lean -DwarningAsError=true docs/examples/Refresh.lean` after `lake build`.
 
 [公开系数乘法与份额刷新](examples/Refresh.lean)演示了如何证明两方协议，再组合不同字长的会话。这里假设理想分发方在完成时提供新鲜的零份额。教程单独编译，声明位于 `Tutorial.Refresh` 命名空间中。
 

@@ -1,6 +1,6 @@
 # MPC-UC Lean
 
-**用 Lean 4 证明安全推理算子的正确性与通用可组合（UC）安全** · [English](README.md) · [证明索引](docs/PROOFS.md) · [依赖与引用](docs/REFERENCES.md) · [未来工作](#未来工作)
+**用 Lean 4 证明安全推理算子的正确性与通用可组合（UC）安全** · [English](README.md) · [协议作者指南](docs/AUTHORING.zh-CN.md) · [证明索引](docs/PROOFS.md) · [依赖与引用](docs/REFERENCES.md) · [未来工作](#未来工作)
 
 MPC-UC Lean 面向设计和验证多方安全计算（MPC）推理协议的开发者。当前支持**两方推理**。先为算子定义理想功能，证明具体协议在允许的披露范围内实现它。上层协议只需针对理想功能证明一次，就能通过组合定理复用符合接口的实现。
 
@@ -19,7 +19,7 @@ MPC-UC Lean 面向设计和验证多方安全计算（MPC）推理协议的开�
 
 前两条路径证明的理想接口不同。GMW 适合先建立可验证的参考实现。要分析某个优化协议实际产生的观察记录，请走分阶段协议路径。两条路径都需要单独说明数值含义。
 
-## 运行第一个例子
+## 从模板开始证明自己的协议
 
 安装 Git 和 [elan](https://github.com/leanprover/elan)。私有审阅期间需要仓库读权限。Mathlib 缓存下载可选。使用源码包时，在解压目录从第三行开始。
 
@@ -28,6 +28,21 @@ git clone https://github.com/geralt-tian/mpc-uc-lean.git
 cd mpc-uc-lean
 lake exe cache get
 lake build
+cp -i MpcUC/Examples/PrivateAnd.lean MyGate.lean
+lake env lean -DwarningAsError=true MyGate.lean
+```
+
+跟着[协议作者指南](docs/AUTHORING.zh-CN.md)，先改两行，把[私有 AND 模板](MpcUC/Examples/PrivateAnd.lean)改成 OR，再换成自己的协议。示例假设一次原子化的理想 OT，双方各得一份结果的异或份额。
+
+1. **写规格**。用 [`Contract`](MpcUC/Authoring.lean) 定义合法输入、独立的理想输出分布，以及每个理想结果都必须满足的关系 `post`。
+2. **证明正确性**。在 `real` 中描述双方输出和各自在启动、完成时看到的记录。用 `correct` 覆盖每条随机分支，`contract.honest` 就能推出指定的诚实执行存在返回值，且所有返回值都正确。这一步不依赖安全性证明。
+3. **证明安全性**。编写模拟器 `plan`，启动时只能使用本方输入，完成时才能使用本方输出。在 `joint` 中证明联合分布相同，库会由此构造证书、可复用算子和分阶段 UC 定理。
+
+**证明卡住时**，用 [`contract.mismatch`](MpcUC/Diagnostics.lean) 在小规模合成输入上找出概率不同的具体事件。模拟器失败可以换一种构造。如果[证明了输出分布或披露规则的反例](MpcUC/Examples/PrivateAndFailures.lean)，则可以排除该实现对当前规格的所有 `Certified` 证书。
+
+### 再试任意字长的例子
+
+```sh
 lake env lean -DwarningAsError=true docs/examples/Refresh.lean
 ```
 
@@ -43,7 +58,7 @@ y₀ + y₁ = c · (x₀ + x₁)  mod 2ʷ
 
 这个例子的关键在于**何时能看到掩码**。启动时，模拟器只拿到本方输入 `xᵢ`。完成时，它收到本方输出 `yᵢ`，便可算出本方掩码 `yᵢ − c · xᵢ`。若提前发放掩码，本方也就能提前知道输出。此时需要重新检查理想功能的披露时序。示例保留了对理想分发方的假设。
 
-## 如何为新协议写证明
+## 自定义理想功能和模拟证明
 
 ### 1. 先定义理想功能
 
@@ -142,7 +157,7 @@ UC 组合保留给定理想功能的安全结论。跨层推理时，还要证�
 ./verify.sh
 ```
 
-[脚本](verify.sh)构建项目、运行 [Demo.lean](Demo.lean) 并执行[公理审计](Audit.lean)，将警告视为错误。[验证记录](checks.txt)覆盖 94 个项目模块，允许的公理仅有 `propext`、`Classical.choice` 和 `Quot.sound`。上面的独立教程通过单独的 `lake env lean` 命令运行。复现时请保留 [Lake 锁文件](lake-manifest.json)。
+[脚本](verify.sh)构建项目、运行 [Demo.lean](Demo.lean) 并执行[公理审计](Audit.lean)，将警告视为错误。[验证记录](checks.txt)覆盖 98 个项目模块，允许的公理仅有 `propext`、`Classical.choice` 和 `Quot.sound`。上面的独立教程通过单独的 `lake env lean` 命令运行。复现时请保留 [Lake 锁文件](lake-manifest.json)。
 
 [Lean 4.37.0-rc2](lean-toolchain) · [CSLib `25276c4`][cs] · [CSLib Frontier `7c25159`][fr] · [Mathlib `0c200c9`][ml]
 

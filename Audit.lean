@@ -39,6 +39,19 @@ run_cmd do
   logInfo m!"Transitive axioms: {used}"
 
 /- Make the main interfaces and negative tests mandatory, even after a refactor. -/
+#print axioms PortUC.Bridge.Staged.Contract.honest
+#print axioms PortUC.Bridge.Staged.Contract.certify
+#print axioms PortUC.Bridge.Staged.Contract.early_eq
+#print axioms PortUC.Draw.difference_sound
+#print axioms PortUC.Bridge.Staged.Contract.matches_iff
+#print axioms Examples.PrivateAnd.honest
+#print axioms Examples.PrivateAnd.secure
+#print axioms Examples.PrivateAnd.swapped_incorrect
+#print axioms Examples.PrivateAnd.fixed_rejected
+#print axioms Examples.PrivateAnd.broadcast_rejected
+#print axioms Examples.PrivateAnd.bad_plan_rejected
+#print axioms Examples.PrivateAnd.probabilities
+#print axioms Examples.PrivateAnd.checked_joint
 #print axioms Study.Papers.posterior
 #print axioms Study.Papers.extend
 #print axioms Study.Papers.messages

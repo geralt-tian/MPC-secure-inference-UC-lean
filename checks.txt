@@ -1,5 +1,8 @@
 Lean (version 4.37.0-rc2, arm64-apple-darwin24.6.0, commit 97c12b4b3a30da846df0acb6ea9bedffa21428ea, Release)
-Build completed successfully (7393 jobs).
+Build completed successfully (7401 jobs).
+none
+some ((false, false), true, Examples.PrivateAnd.Late.sender false (false, true))
+(1 / 2, 0)
 1
 2
 0
@@ -8,8 +11,21 @@ Build completed successfully (7393 jobs).
 7
 1 / 2
 1
-Checked 94 project modules and 4938 declarations (2439 theorem constants including generated helpers).
+Checked 98 project modules and 5080 declarations (2513 theorem constants including generated helpers).
 Transitive axioms: [propext, Classical.choice, Quot.sound]
+'PortUC.Bridge.Staged.Contract.honest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PortUC.Bridge.Staged.Contract.certify' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PortUC.Bridge.Staged.Contract.early_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PortUC.Draw.difference_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PortUC.Bridge.Staged.Contract.matches_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.PrivateAnd.honest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.PrivateAnd.secure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.PrivateAnd.swapped_incorrect' does not depend on any axioms
+'Examples.PrivateAnd.fixed_rejected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.PrivateAnd.broadcast_rejected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.PrivateAnd.bad_plan_rejected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.PrivateAnd.probabilities' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.PrivateAnd.checked_joint' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Study.Papers.posterior' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Study.Papers.extend' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Study.Papers.messages' depends on axioms: [propext, Classical.choice, Quot.sound]

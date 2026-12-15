@@ -5,6 +5,16 @@ Run with `lake env lean Demo.lean`. The evaluations below execute finite
 word maps and a local schedule, separately from the UC existence proofs.
 -/
 set_option autoImplicit false
+-- The same real protocol, two candidate simulators, one private request.
+-- Only run diagnostics on synthetic inputs. Witnesses include both shares.
+section
+open Examples.PrivateAnd
+#eval contract.mismatch real plan false (true,false)
+#eval contract.mismatch real badPlan false (true,false)
+#eval ((real false (true,false)).mass witness,
+       (contract.replay badPlan false (true,false)).mass witness)
+end
+
 open Study
 
 -- SEAF 2 packs [nonnegative, equals minus one] into one two-bit word.

@@ -1,3 +1,7 @@
+import MpcUC.Authoring
+import MpcUC.Diagnostics
+import MpcUC.Examples.PrivateAnd
+import MpcUC.Examples.PrivateAndFailures
 import MpcUC.Examples.Relu
 import MpcUC.Upstream
 import MpcUC.CallerTest
