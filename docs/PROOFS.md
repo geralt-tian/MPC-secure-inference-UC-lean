@@ -114,6 +114,18 @@ For 1, 3 and 4, `x` is the signed integer encoding in a `k+h+1` bit word. Exact 
 [`Shift.algorithm4`, `Shift.algorithm6`, `Shift.signed_bound`](../MpcUC/GeoShift.lean) characterize the shifted sum as the floor minus the low-bit carry modulo the result width. The signed error theorem requires both the floor and its lower neighbour to fit. The exact-TR certificates do not apply to local shifts.<br>
 两份额分别右移会丢失低位进位。只有当向下取整值及其下一较小整数都可表示时，才能推出有符号误差至多一个单位。上述精确截断证书不覆盖这种本地移位轨迹。
 
+**From factors to final words · 从因子到定点输出**
+
+[ExpFactors](../MpcUC/Upstream/ExpFactors.lean) proves exact signed products at fractional precisions 10 + 10 + 32. [SinFactors](../MpcUC/Upstream/SinFactors.lean) proves the grouped polynomial at 14 + 14 + 30, with `NoWrap` obligations for two 32-bit operations and the final 64-bit addition. Each budget *E* is a weighted sum of component errors in output ULP. [Room](../MpcUC/Upstream/Rounding.lean) requires the selected row's floor and its lower neighbour to fit in the signed destination.
+
+幂函数的两个全宽乘法保持精确，正弦的六个乘法也保持精确。正弦还要求两次 32 位加减和最后一次 64 位加法不溢出。误差预算 *E* 由各因子的实际编码误差和幅值计算，要求选中行向下取整后的结果及其下一较小整数均可表示。
+
+| [Reconstructed output](../MpcUC/Upstream/TableAccuracy.lean) · 重构结果 | Error in output ULP · 输出误差 |
+|---|---|
+| `Circuit.alg4_ulp`, `Circuit.alg6_ulp` | Exact floor gives error < *E* + 1. 精确截断增加的误差小于一个输出单位。 |
+| `Circuit.alg4_shift_ulp`, `Circuit.alg6_shift_ulp` | Local shifts give error < *E* + 2 for every row mask. 逐份额移位可能多丢一个进位，界对任意行掩码都成立。 |
+| `Circuit.alg5_table_ulp` | Use Algorithm 4's exact-floor table in Algorithm 5 at precision 12. 保留分支使用三个指数因子的误差和公共系数的误差，丢弃分支不要求表项可表示。 |
+
 **Algorithm 5 error · 算法 5 的误差**<br>
 [`Analytic.retained_shift_ulp`, `Analytic.discarded_ulp`, `Analytic.endpoint_tapes`](../MpcUC/Upstream/Real.lean) measure absolute error against exact `exp(−x)` in units of `2^(−f)`. Below 8 the shift alone costs less than one unit with exact exp and exact `exp(−4)`. For `f=12` and `x ≥ 8`, returning zero costs less than 1.375 units. At `x=8` with 17-bit words, the error exceeds 1.37 on every tape.<br>
 按真实指数值计，保留分支的单独平移误差小于一个单位，假设指数及系数精确。当 `l=17, f=12, x=8` 时，修正后协议在每条随机分支上的误差都严格介于 1.37 和 1.375 之间，故在这一度量下不能采用严格小于 1.37 的界。

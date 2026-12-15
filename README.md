@@ -23,7 +23,7 @@ lake exe cache get
 
 The Mathlib cache step is optional. The first run needs network access and disk space for Lean and dependencies. Keep the checked-in [manifest](lake-manifest.json) for reproduction. Running `lake update` may change resolutions.
 
-[verify.sh](verify.sh) builds the library, runs [Demo.lean](Demo.lean) and checks [Audit.lean](Audit.lean) with warnings treated as errors. The audit fails on an unimported project module or any transitive axiom outside `propext`, `Classical.choice` and `Quot.sound`. It also names the 13 UC entry points explicitly. The [recorded check](checks.txt) covers 73 project modules. Compiler-generated helpers are counted separately from the 13 paper claims.
+[verify.sh](verify.sh) builds the library, runs [Demo.lean](Demo.lean) and checks [Audit.lean](Audit.lean) with warnings treated as errors. The audit fails on an unimported project module or any transitive axiom outside `propext`, `Classical.choice` and `Quot.sound`. It also names the 13 UC entry points explicitly. The [recorded check](checks.txt) covers 77 project modules. The theorem-constant count includes compiler-generated helpers.
 
 ### Read a result
 
@@ -83,6 +83,8 @@ The local quantifier order is **for every observer, there exists one simulator f
 | [SEAF 5–7](MpcUC/SeafCombined.lean) | Dynamic precision, piecewise affine evaluation, branch selection and parity | [Optimization](MpcUC/SeafPrecision.lean) ranges over a supplied finite list and integer grid. A successful fit yields ε+1 units on that grid with representability. Combined circuits fix a public rounding bit. Outer branches and folding need separate error bounds. |
 | [GEO 1–3](MpcUC/Upstream/GeoGMW.lean) | Three MW branches, conversion and signed floor division | Ordered shares, signed range, divisibility for conversion, positive divisor and enough remainder bits. Guarded circuits return zero outside their domain. |
 | [GEO 4–6](MpcUC/GeoTables.lean) | Power, reduced exponential and sine | [Real identities](MpcUC/Upstream/Real.lean) and encoded tables are distinct. Exact truncation has a local certificate. Local shifts retain a low-bit carry, with separate fixed-tape circuit proofs. |
+
+[The table bounds](MpcUC/Upstream/TableAccuracy.lean) propagate errors from three power factors or six sine factors to the reconstructed result. Let *E* be the resulting factor error budget in output ULP. Under the signed range conditions, exact flooring gives error below *E* + 1 and local shifts below *E* + 2 for every row mask. Sine also checks the grouped sums and difference for overflow. The range-reduced exponential can use the exact-floor power table directly.
 
 **Review the boundary cases.** The printed SEAF 6 selector gives 1 for the ELU example at zero. [The checked variant](MpcUC/SeafSelectors.lean) uses the left branch from Eq. (4) and gives 0. [GEO 1](MpcUC/GeoCompare.lean) avoids an unrepresentable sentinel and allocates enough bits for the largest quotient. [GEO 5](MpcUC/GeoRangeArithmetic.lean) subtracts one encoded unit in the DReLU test to implement a strict cutoff.
 

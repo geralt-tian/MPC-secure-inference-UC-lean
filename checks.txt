@@ -1,5 +1,5 @@
 Lean (version 4.37.0-rc2, arm64-apple-darwin24.6.0, commit 97c12b4b3a30da846df0acb6ea9bedffa21428ea, Release)
-Build completed successfully (7351 jobs).
+Build completed successfully (7359 jobs).
 1
 2
 0
@@ -7,7 +7,7 @@ Build completed successfully (7351 jobs).
 0
 7
 1 / 2
-Checked 73 project modules and 3948 declarations (1867 theorem constants including generated helpers).
+Checked 77 project modules and 4043 declarations (1926 theorem constants including generated helpers).
 Transitive axioms: [propext, Classical.choice, Quot.sound]
 'Study.Papers.posterior' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Study.Papers.extend' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -46,3 +46,8 @@ Transitive axioms: [propext, Classical.choice, Quot.sound]
 'Study.GEO.Circuit.alg4' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Study.GEO.Circuit.alg5' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Study.GEO.Circuit.alg6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Study.GEO.Circuit.alg4_ulp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Study.GEO.Circuit.alg4_shift_ulp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Study.GEO.Circuit.alg5_table_ulp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Study.GEO.Circuit.alg6_ulp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Study.GEO.Circuit.alg6_shift_ulp' depends on axioms: [propext, Classical.choice, Quot.sound]

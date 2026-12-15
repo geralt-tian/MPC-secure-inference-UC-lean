@@ -76,3 +76,8 @@ run_cmd do
 #print axioms Study.GEO.Circuit.alg4
 #print axioms Study.GEO.Circuit.alg5
 #print axioms Study.GEO.Circuit.alg6
+#print axioms Study.GEO.Circuit.alg4_ulp
+#print axioms Study.GEO.Circuit.alg4_shift_ulp
+#print axioms Study.GEO.Circuit.alg5_table_ulp
+#print axioms Study.GEO.Circuit.alg6_ulp
+#print axioms Study.GEO.Circuit.alg6_shift_ulp

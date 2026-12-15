@@ -23,7 +23,7 @@ lake exe cache get
 
 Mathlib 缓存下载可选。首次运行需要联网和足够的磁盘空间。复现请保留已提交的 [Lake 锁文件](lake-manifest.json)，运行 `lake update` 可能改变依赖解析结果。
 
-[验证脚本](verify.sh) 会构建整库、运行 [Demo.lean](Demo.lean) 并执行 [Audit.lean](Audit.lean)，将警告视为错误。如果入口漏掉某个项目模块，或任一项目声明传递依赖了 `propext`、`Classical.choice`、`Quot.sound` 以外的公理，审计就会失败。脚本还逐一检查了 13 个 UC 定理入口。[验证记录](checks.txt) 覆盖 73 个项目模块，其中的定理常量计数包含编译器生成的辅助声明。
+[验证脚本](verify.sh) 会构建整库、运行 [Demo.lean](Demo.lean) 并执行 [Audit.lean](Audit.lean)，将警告视为错误。如果入口漏掉某个项目模块，或任一项目声明传递依赖了 `propext`、`Classical.choice`、`Quot.sound` 以外的公理，审计就会失败。脚本还逐一检查了 13 个 UC 定理入口。[验证记录](checks.txt) 覆盖 77 个项目模块，其中的定理常量计数包含编译器生成的辅助声明。
 
 ### 查看定理与示例
 
@@ -83,6 +83,8 @@ y₁ = (ref(q) − m) mod 2ᵏ
 | [SEAF 5–7](MpcUC/SeafCombined.lean) | 动态精度、分段仿射求值、分支选择与奇偶恢复 | [选参](MpcUC/SeafPrecision.lean) 在给定有限候选和整数网格上优化。拟合成功且满足可表示条件时，网格误差至多 ε+1 个单位。组合电路固定公开舍入位，外侧分支和折叠另需误差界。 |
 | [GEO 1–3](MpcUC/Upstream/GeoGMW.lean) | MW 的三条分支、转换、有符号向下取整除法 | 保留有序份额、满足有符号范围。转换需整除条件，除法要求正除数和足够的余数位宽。受输入条件保护的电路在域外返回零。 |
 | [GEO 4–6](MpcUC/GeoTables.lean) | 幂、范围缩减指数和正弦 | [实数恒等式](MpcUC/Upstream/Real.lean) 与定点查表分别验证。精确截断版本有本地证书。逐份额右移版本保留低位进位，另证固定随机带对应的电路函数。 |
+
+[查表误差定理](MpcUC/Upstream/TableAccuracy.lean) 把幂函数的三个因子或正弦的六个因子的误差传递到重构结果。设按输出单位计算的因子误差预算为 *E*。在有符号范围条件下，精确截断的总误差小于 *E* + 1，逐份额右移的总误差对所有行掩码都小于 *E* + 2。正弦还要求分组加减法不溢出。范围缩减指数可以直接使用精确截断的指数表。
 
 **建议重点复核三个边界。** SEAF 6 按印刷公式代入 ELU 零点会得到 1，[已证明的版本](MpcUC/SeafSelectors.lean) 按式 (4) 以左分支为基准，得到 0。[GEO 1](MpcUC/GeoCompare.lean) 避开无法用原位宽表示的哨兵值，并给最大商保留足够位数。[GEO 5](MpcUC/GeoRangeArithmetic.lean) 的 DReLU 判断减去一个编码单位，以实现严格截断。
 
