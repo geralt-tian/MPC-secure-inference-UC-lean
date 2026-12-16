@@ -1,6 +1,6 @@
 # Proof index · 证明索引
 
-[English overview](../README.md) · [中文概览](../README.zh-CN.md) · [Framework · 通用框架](#framework) · [Staged UC · 分阶段 UC](#staged) · [GMW UC](#gmw) · [CrypTen](#crypten) · [SEAF](#seaf) · [GEO](#geo) · [Composition · 组合](#composition) · [Regression tests · 回归测试](#regressions)
+[English overview](../README.md) · [中文概览](../README.zh-CN.md) · [Framework · 通用框架](#framework) · [Staged UC · 分阶段 UC](#staged) · [GMW UC](#gmw) · [CrypTen](#crypten) · [SEAF](#seaf) · [GEO](#geo) · [Composition · 组合](#composition) · [Findings · 问题与修改](FINDINGS.md) · [Regression tests · 回归测试](#regressions)
 
 <a id="framework"></a>
 ## Framework · 通用框架

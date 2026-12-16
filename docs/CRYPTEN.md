@@ -1,6 +1,6 @@
 # CrypTen · From secret shares to a ReLU neuron
 
-[简体中文](CRYPTEN.zh-CN.md) · [Framework](../README.md) · [Proof index](PROOFS.md) · [Lean entry point](../MpcUC/CrypTen.lean)
+[简体中文](CRYPTEN.zh-CN.md) · [Framework](../README.md) · [Proof index](PROOFS.md) · [Findings and model changes](FINDINGS.md#crypten) · [Lean entry point](../MpcUC/CrypTen.lean)
 
 **What is verified?** For any length `n`, two parties hold additive shares of both an input vector and a weight vector. They compute a private dot product and a single ReLU output without bias. Lean proves staged UC realization and a separate numerical statement for each of two ways of connecting them. The result stays shared.
 

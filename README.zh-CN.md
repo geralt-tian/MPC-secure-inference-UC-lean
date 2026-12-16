@@ -149,6 +149,8 @@ UC 组合保留给定理想功能的安全结论。跨层推理时，还要证�
 
 ## 已验证案例
 
+[**算法问题与模型修改记录**](docs/FINDINGS.md)逐项列出触发反例的输入、Lean 中采用的修改、仍需满足的前提和对应定理，也记录论文已说明的近似误差与尚未解决的 UC 问题。
+
 **[CrypTen 算子拆解](docs/CRYPTEN.zh-CN.md)** · 以论文中的两方算法为对象，已覆盖私有矩阵乘法和单通道卷积的 Beaver 协议、算术分享转布尔分享以及有符号 ReLU 等。[单个神经元](MpcUC/CrypTen/Layer.lean)把任意长度的私有内积与 ReLU 组合起来。若精确整数内积落在 64 位有符号范围内，不带缩放的结果完全精确。采用本地除法时，理想功能允许在开始时披露本方的原始内积份额，另有[数值误差概率上界](MpcUC/CrypTen/Accuracy.lean)。这些结论限于算法模型。算子表区分了已验证的变体、代数恒等式与待证明项。
 
 [SEAF](https://www.usenix.org/conference/usenixsecurity25/presentation/guo-hao-seaf) 和 [GEO](https://www.usenix.org/conference/usenixsecurity26/presentation/guo-hao) 是框架的首批应用，涵盖区间判断、动态精度、除法、指数和正弦等 13 个编号算法。每个算法都有 GMW 参考实现和分阶段混合协议证明。[逐算法索引](docs/PROOFS.md)记录了原文差异、交付时序反例、本地右移的额外披露和数值前提。原始网络消息及部署用查表数据仍需单独验证。

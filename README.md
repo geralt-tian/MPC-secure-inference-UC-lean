@@ -147,6 +147,8 @@ The current proofs use CSLib Frontier’s [statistical UC model][emu] with stati
 
 ## Case studies
 
+[**Algorithm findings and model changes**](docs/FINDINGS.md) pairs each counterexample with the change made in Lean, the assumptions that remain and the relevant theorems. It also records known approximations and open UC questions.
+
 **[CrypTen operator map](docs/CRYPTEN.md)** · We formalize two-party algorithms from the paper, including Beaver products for private matrices and single-channel convolutions, arithmetic-to-binary conversion and signed ReLU. [One neuron](MpcUC/CrypTen/Layer.lean) combines an arbitrary-length private dot product with ReLU. When the exact integer dot product fits in a signed 64-bit word, the unscaled result is exact. The version with local division permits the observer’s intermediate share at start and has a separate [numerical tail bound](MpcUC/CrypTen/Accuracy.lean). These are algorithm-level results. The operator map distinguishes verified variants, algebraic identities and open work.
 
 [SEAF](https://www.usenix.org/conference/usenixsecurity25/presentation/guo-hao-seaf) and [GEO](https://www.usenix.org/conference/usenixsecurity26/presentation/guo-hao) exercise the framework on 13 numbered algorithms, including interval tests, dynamic precision, division, exponentiation and sine. Each has a GMW reference realization and a staged hybrid proof. The [proof index](docs/PROOFS.md) documents changes to printed formulas, delivery-time counterexamples, additional disclosures for local shifts and numerical hypotheses. Original wire schedules and production tables still need separate verification.

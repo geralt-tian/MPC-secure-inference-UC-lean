@@ -1,6 +1,6 @@
 # CrypTen · 从秘密分享证明到单个 ReLU 神经元
 
-[English](CRYPTEN.md) · [框架概览](../README.zh-CN.md) · [证明索引](PROOFS.md) · [Lean 入口](../MpcUC/CrypTen.lean)
+[English](CRYPTEN.md) · [框架概览](../README.zh-CN.md) · [证明索引](PROOFS.md) · [问题与模型修改](FINDINGS.md#crypten) · [Lean 入口](../MpcUC/CrypTen.lean)
 
 **已经证明了什么？** 两方分别持有输入向量和权重向量的加法份额。向量长度 `n` 任意，先做私有内积，再计算一个无偏置的 ReLU 输出，结果仍以份额交付。我们证明了两种连接方式各自的分阶段 UC 安全性和数值正确性。
 
