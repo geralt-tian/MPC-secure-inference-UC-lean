@@ -1,6 +1,6 @@
 # Proof index · 证明索引
 
-[English overview](../README.md) · [中文概览](../README.zh-CN.md) · [Framework · 通用框架](#framework) · [Staged UC · 分阶段 UC](#staged) · [GMW UC](#gmw) · [SEAF](#seaf) · [GEO](#geo) · [Composition · 组合](#composition) · [Regression tests · 回归测试](#regressions)
+[English overview](../README.md) · [中文概览](../README.zh-CN.md) · [Framework · 通用框架](#framework) · [Staged UC · 分阶段 UC](#staged) · [GMW UC](#gmw) · [CrypTen](#crypten) · [SEAF](#seaf) · [GEO](#geo) · [Composition · 组合](#composition) · [Regression tests · 回归测试](#regressions)
 
 <a id="framework"></a>
 ## Framework · 通用框架
@@ -100,6 +100,18 @@ import MpcUC
 [`Study.Upstream.GMW.shares`, `reconstruct`, `fresh`](../MpcUC/Upstream/GMW.lean) give shares `(r+s, f(q)−(r+s))`. The parties supply `r,s` privately. One fresh, independent uniform contribution suffices for a uniform split. [`Secure.compose`](../MpcUC/Upstream/GMW.lean) permits substitution in a call-bounded outer protocol with an existing realization proof. The [upstream GMW model](https://github.com/cslib-community/cslib-frontier/blob/7c25159ebb6c524deab1ccb0128ec99b9b4c1baf/CslibFrontier/Crypto/Protocols/UC/Constructions/GMW2PC/Concrete.lean#L31-L43) fixes passive ideal OT internally.
 
 双方以私有输入方式提供掩码贡献。固定一方的贡献，另一方独立均匀采样即可得到均匀加法分享。若外层协议已有理想子调用的实现证明且满足调用次数限制，可以替换整个算子。上游 GMW 固定使用被动理想 OT，非空腐化集合下不能直接用 `composeMulti` 替换其内部 OT。
+
+<a id="crypten"></a>
+## CrypTen
+
+[Operator map and assumptions](CRYPTEN.md) · [算子拆解与前提](CRYPTEN.zh-CN.md) · [Lean](../MpcUC/CrypTen.lean)
+
+| Algorithm · 算法 | Entry points · 入口 |
+| --- | --- |
+| Sequential simulation · 顺序组合 | [`Sequential.joint`](../MpcUC/Sequential.lean) hides intermediate shares under a consistency condition. [`Sequential.boundary_certified`](../MpcUC/Boundary.lean) permits a visible local share. 二者均在 `PortUC.Bridge.Staged` 下，允许的中间披露不同。 |
+| Raw tensor products · 张量乘积 | [`CrypTen.Bilinear.Map.secure`](../MpcUC/CrypTen/Bilinear.lean) covers a whole private bilinear operation. 复用到内积、外积、矩阵乘和单通道卷积。 |
+| ReLU · 激活函数 | [`CrypTen.relu_secure`](../MpcUC/CrypTen.lean), [`CrypTen.Activation.relu_decoded`](../MpcUC/CrypTen/Activation.lean) with `a := CrypTen.binaryBeaver`. 有符号 ReLU 在正有理缩放下精确。 |
+| Single output · 单输出组合 | [`CrypTen.Layer.secure`, `signed`, `Scaled.secure`](../MpcUC/CrypTen/Layer.lean), [`CrypTen.Layer.Scaled.error_probability`](../MpcUC/CrypTen/Accuracy.lean). 带本地除法时，披露本方中间份额并单独证明数值误差概率。 |
 
 <a id="seaf"></a>
 ## SEAF
@@ -225,6 +237,7 @@ For 1, 3 and 4, `x` is the signed integer encoding in a `k+h+1` bit word. Exact 
 <a id="regressions"></a>
 ## Regression tests · 反例与回归测试
 
+- [`CrypTen.Beaver.Timing.early_rejected`](../MpcUC/CrypTen/BeaverTiming.lean), [`CrypTen.Logic.min_counterexample`](../MpcUC/CrypTen/Logic.lean), [`CrypTen.Rescale.share_dependence`, `wrap_sign_flip`](../MpcUC/CrypTen/Rescale.lean) test disclosure timing, signed overflow and local rounding. 检验提前交付三元组、最小整数取负与逐份额舍入。
 - [`PortUC.Rejection.fixedFalse_not_certified`, `leaky_not_certified`](../MpcUC/Rejection.lean) reject biased shares and a leaking transcript. 重构正确仍可能有份额偏差，输出分布相同仍可能泄露信息。
 - [`Study.SEAF.Timing.cannot_delay_both`](../MpcUC/TimingTest.lean) and [`Study.GEO.Shift.Timing.cannot_delay_error`](../MpcUC/GeoShift.lean) distinguish overly delayed ideal disclosures. 推迟披露本方 DReLU 份额或忽略本地份额与进位的相关性，会被给定环境区分。
 - [`Study.SEAF.Selectors.alg6_printed_counterexample`, `alg7_gelu_index`](../MpcUC/SeafSelectors.lean) and [`Study.SEAF.EndToEnd.endpoint_jump`](../MpcUC/SeafEndToEnd.lean) check branch selection and endpoint sensitivity. 算法 6 按印刷公式代入 ELU 在零点的分支值得到 1，式 (4) 得到 0。算法 7 的折叠可改变表索引，仍需控制目标值跳变。

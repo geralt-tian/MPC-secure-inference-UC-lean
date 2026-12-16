@@ -85,7 +85,7 @@ theorem joint (p : Bool) : LocalLaw (real c p) (ideal c p) (simulate c) := by
     rw [← reconstruct c q r, BitVec.add_comm, BitVec.add_sub_cancel]
   unfold score
   rw [eq]
-  cases p <;> simp [side, simulate, Draw.expect, outputs, step, BitVec.add_sub_cancel]
+  cases p <;> simp [side, simulate, Draw.expect, outputs, step]
 
 -- The callback receives y only when the ideal service finishes.
 def plan (x : BitVec w) : Draw (BitVec w × (BitVec w → Shares w)) :=

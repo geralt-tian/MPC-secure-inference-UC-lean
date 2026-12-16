@@ -1,5 +1,5 @@
 Lean (version 4.37.0-rc2, arm64-apple-darwin24.6.0, commit 97c12b4b3a30da846df0acb6ea9bedffa21428ea, Release)
-Build completed successfully (7401 jobs).
+Build completed successfully (7455 jobs).
 none
 some ((false, false), true, Examples.PrivateAnd.Late.sender false (false, true))
 (1 / 2, 0)
@@ -11,7 +11,10 @@ some ((false, false), true, Examples.PrivateAnd.Late.sender false (false, true))
 7
 1 / 2
 1
-Checked 98 project modules and 5080 declarations (2513 theorem constants including generated helpers).
+(37#64, 47#64, 67#64, 77#64)
+(58#8, 64#8, 139#8, 154#8)
+(0, 1)
+Checked 124 project modules and 6422 declarations (3262 theorem constants including generated helpers).
 Transitive axioms: [propext, Classical.choice, Quot.sound]
 'PortUC.Bridge.Staged.Contract.honest' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PortUC.Bridge.Staged.Contract.certify' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -129,3 +132,65 @@ Transitive axioms: [propext, Classical.choice, Quot.sound]
 'Study.GEO.Staged.alg5_ulp' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Study.GEO.Staged.alg6_ulp' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Study.GEO.Staged.alg6_shift_ulp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PortUC.Bridge.Staged.Sequential.joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PortUC.Bridge.Staged.Sequential.boundary_certified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.affine_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.Local.secure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.Beaver.reconstruct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.Beaver.secure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.Beaver.Timing.early_rejected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.Square.secure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.Bilinear.Map.joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.Bilinear.dot_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.Bilinear.dot_secure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.Bilinear.matmul_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.Bilinear.matmul_secure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.Convolution.conv1d_secure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.Convolution.conv2d_secure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.Binary.secure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.SPK.add_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.SPKShares.reconstruct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.SPKBeaver.count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.SPKBeaver.gate_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.SPKBeaver.secure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.B2A.reconstruct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.B2A.secure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.LTZ.secure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.lt_secure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.Compare.signed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.Logic.min_counterexample' depends on axioms: [propext, Classical.choice]
+'CrypTen.Activation.strict_signed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.relu_secure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.Activation.relu_decoded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.abs_secure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.Activation.abs_signed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.Wrap.reconstruct_nat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.Wrap.secure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.Wrap.skip_probability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.Rescale.secure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.Rescale.no_plain_certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.Rescale.wrap_sign_flip' depends on axioms: [propext, Classical.choice]
+'CrypTen.SignedWrap.probability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.Layer.honest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.Layer.secure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.Layer.signed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.Layer.Scaled.secure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.Layer.Scaled.honest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.Layer.Scaled.error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.Layer.Scaled.distribution' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.Layer.Scaled.error_probability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.Bilinear.ger_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.Bilinear.ger_secure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.Reduction.sum_honest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.Reduction.sum_secure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.Reduction.cumsum_honest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.Reduction.cumsum_secure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.Reduction.trace_honest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.Reduction.trace_secure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.Layout.honest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.Layout.secure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.Layout.repeated' does not depend on any axioms
+'CrypTen.Mux.select' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.Mux.secure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.Extremum.signed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrypTen.Extremum.secure' depends on axioms: [propext, Classical.choice, Quot.sound]

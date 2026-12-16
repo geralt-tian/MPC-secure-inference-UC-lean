@@ -1,6 +1,6 @@
 # MPC secure inference UC lean
 
-**A Lean 4 framework for proving correctness and universally composable (UC) security in MPC inference** · [简体中文](README.zh-CN.md) · [Prove your protocol](docs/AUTHORING.md) · [Proof index](docs/PROOFS.md) · [Sources and attribution](docs/REFERENCES.md) · [Future work](#future-work)
+**A Lean 4 framework for proving correctness and universally composable (UC) security in MPC inference** · [简体中文](README.zh-CN.md) · [Prove your protocol](docs/AUTHORING.md) · [Proof index](docs/PROOFS.md) · [CrypTen operator map](docs/CRYPTEN.md) · [Sources and attribution](docs/REFERENCES.md) · [Future work](#future-work)
 
 MPC secure inference UC lean helps protocol authors verify **two-party inference** one operator at a time. Specify the ideal functionality, prove that the protocol realizes it with the permitted disclosures, then reuse the proof inside a verified caller.
 
@@ -147,6 +147,8 @@ The current proofs use CSLib Frontier’s [statistical UC model][emu] with stati
 
 ## Case studies
 
+**[CrypTen operator map](docs/CRYPTEN.md)** · We formalize two-party algorithms from the paper, including Beaver products for private matrices and single-channel convolutions, arithmetic-to-binary conversion and signed ReLU. [One neuron](MpcUC/CrypTen/Layer.lean) combines an arbitrary-length private dot product with ReLU. When the exact integer dot product fits in a signed 64-bit word, the unscaled result is exact. The version with local division permits the observer’s intermediate share at start and has a separate [numerical tail bound](MpcUC/CrypTen/Accuracy.lean). These are algorithm-level results. The operator map distinguishes verified variants, algebraic identities and open work.
+
 [SEAF](https://www.usenix.org/conference/usenixsecurity25/presentation/guo-hao-seaf) and [GEO](https://www.usenix.org/conference/usenixsecurity26/presentation/guo-hao) exercise the framework on 13 numbered algorithms, including interval tests, dynamic precision, division, exponentiation and sine. Each has a GMW reference realization and a staged hybrid proof. The [proof index](docs/PROOFS.md) documents changes to printed formulas, delivery-time counterexamples, additional disclosures for local shifts and numerical hypotheses. Original wire schedules and production tables still need separate verification.
 
 ## Reproduce and cite
@@ -155,7 +157,7 @@ The current proofs use CSLib Frontier’s [statistical UC model][emu] with stati
 ./verify.sh
 ```
 
-The [verification script](verify.sh) builds the project, runs [Demo.lean](Demo.lean) and performs an [axiom audit](Audit.lean) with warnings treated as errors. The [recorded check](checks.txt) covers 98 project modules and allows only `propext`, `Classical.choice` and `Quot.sound`. Run the standalone tutorial using the separate `lake env lean` command above. Keep the pinned [Lake manifest](lake-manifest.json).
+The [verification script](verify.sh) builds the project, runs [Demo.lean](Demo.lean) and performs an [axiom audit](Audit.lean) with warnings treated as errors. The [recorded check](checks.txt) covers 124 project modules and allows only `propext`, `Classical.choice` and `Quot.sound`. Run the standalone tutorial using the separate `lake env lean` command above. Keep the pinned [Lake manifest](lake-manifest.json).
 
 [Lean 4.37.0-rc2](lean-toolchain) · [CSLib `25276c4`][cs] · [CSLib Frontier `7c25159`][fr] · [Mathlib `0c200c9`][ml]
 
@@ -165,17 +167,17 @@ This library maintains inference interfaces, simulations, numerical bounds and a
 
 ## Future Work
 
-Our next goal is to prove **UC security and end-to-end correctness for inference graphs across MPC frameworks**. Our first test is a fully connected layer with private input `x` and private weights `W`. Can we replace CrypTen’s ReLU with SCI’s implementation and reuse the proof of the layer?
+We plan to extend the single-output proof to **UC security and end-to-end correctness for inference graphs across MPC frameworks**. Our next example is a multi-output fully connected layer with private input `x` and weights `W`. Can we replace CrypTen’s ReLU algorithm with SCI’s and reuse the proof of the layer?
 
 ```text
 (x, W) → secure matrix product → fixed-point rescaling → ReLU → authorized output
 ```
 
-These are **planned proofs**. For each graph we will pin a source revision, backend and precision, then specify who holds the inputs and who receives the result.
+For each graph we will specify the paper algorithm, any variants, the word size and scale, who holds the inputs and who sees the results.
 
-| Target | First Lean proofs | What the graph will test |
+| Target | Next Lean proofs | What the graph will test |
 | --- | --- | --- |
-| [CrypTen][crypten] | Prove signed ReLU via arithmetic and Boolean share conversion. Add matrix multiplication with fresh ideal Beaver triples. | For the layer above, account for [each party rounding its own share toward zero][rescale], including wraparound and its effect on the sign. |
+| [CrypTen][crypten] | Combine the matrix product with vector rescaling and activation. Prove vector max, then pooling and softmax. | Track correlations between output shares and bound the chance that any coordinate exceeds its numerical tolerance. |
 | [SHAFT][shaft] | Reuse compatible CrypTen operators. Formalize [clipped ODE softmax and Fourier-based GELU][shaft-paper]. | Prove a Transformer block in stages, starting with `softmax(QKᵀ / √d) V`. Bound clipping, approximation and fixed-point errors separately. |
 | [EzPC / SCI][sci] | Model comparison, ReLU and truncation in the [CrypTFlow2][ctf2] ring backend with ideal oblivious transfer (OT). | Substitute ReLU in the fully connected layer above, then verify a block with convolution and pooling. |
 
@@ -183,14 +185,13 @@ These are **planned proofs**. For each graph we will pin a source revision, back
 
 1. **UC security.** Start with two parties and at most one static semi-honest corruption. Specify public shapes, disclosures, timing and preprocessing assumptions. Prove that each protocol realizes its ideal functionality and that the graph is secure with ideal calls. Apply [`Operator.compose`](MpcUC/Upstream/Operators.lean) only after checking interface compatibility and call bounds.
 2. **Correctness.** Prove that the reconstructed output meets an independent fixed-point specification. For approximate operators, first prove that the protocol computes the specified approximation. Under explicit input ranges and no-overflow conditions, bound the final decoded error against the real-valued reference across layers. Where rounding is randomized, quantify the failure probability.
-3. **Implementation coverage.** Publish the Lean theorems and their assumptions alongside tests against the pinned code. Report message-level proofs and code correspondence separately. A proof with ideal triples or OT leaves the concrete provider outside its scope.
+3. **Algorithm scope.** Link each theorem to the paper formula and specify the circuit, ideal resources and permitted observations. Record differences such as a changed selector or extra disclosure. Software conformance is outside this scope.
 
 **Cross-framework reuse** requires both implementations to meet the same ideal specification, including share distributions, scale and disclosure timing. Even if two ReLU protocols reconstruct the same value, revealing a sign bit that the specification keeps private would prevent direct reuse of the privacy proof.
 
 Longer term, we plan to cover private lookup, reciprocal, inverse square root and normalization, verify deployed coefficient tables, and track communication volume and rounds. We will also study VOLE-based preprocessing, malicious security, protocols with more parties and computational UC.
 
-[crypten]: https://github.com/facebookresearch/CrypTen
-[rescale]: https://github.com/facebookresearch/CrypTen/blob/32be920c3891112dcc5c6079477364630b069d64/crypten/mpc/primitives/arithmetic.py#L406-L466
+[crypten]: https://papers.neurips.cc/paper_files/paper/2021/file/2754518221cfbc8d25c13a06a4cb8421-Paper.pdf
 [shaft]: https://github.com/andeskyl/SHAFT
 [shaft-paper]: https://www.ndss-symposium.org/ndss-paper/shaft-secure-handy-accurate-and-fast-transformer-inference/
 [sci]: https://github.com/mpc-msri/EzPC/blob/master/SCI/README.md

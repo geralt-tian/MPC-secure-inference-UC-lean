@@ -1,6 +1,6 @@
 # MPC secure inference UC lean
 
-**用 Lean 4 证明安全推理算子的正确性与通用可组合（UC）安全** · [English](README.md) · [协议作者指南](docs/AUTHORING.zh-CN.md) · [证明索引](docs/PROOFS.md) · [依赖与引用](docs/REFERENCES.md) · [未来工作](#未来工作)
+**用 Lean 4 证明安全推理算子的正确性与通用可组合（UC）安全** · [English](README.md) · [协议作者指南](docs/AUTHORING.zh-CN.md) · [证明索引](docs/PROOFS.md) · [CrypTen 算子拆解](docs/CRYPTEN.zh-CN.md) · [依赖与引用](docs/REFERENCES.md) · [未来工作](#未来工作)
 
 MPC secure inference UC lean 面向设计和验证多方安全计算（MPC）推理协议的开发者。当前支持**两方推理**。先为算子定义理想功能，证明具体协议在允许的披露范围内实现它。上层协议只需针对理想功能证明一次，就能通过组合定理复用符合接口的实现。
 
@@ -149,6 +149,8 @@ UC 组合保留给定理想功能的安全结论。跨层推理时，还要证�
 
 ## 已验证案例
 
+**[CrypTen 算子拆解](docs/CRYPTEN.zh-CN.md)** · 以论文中的两方算法为对象，已覆盖私有矩阵乘法和单通道卷积的 Beaver 协议、算术分享转布尔分享以及有符号 ReLU 等。[单个神经元](MpcUC/CrypTen/Layer.lean)把任意长度的私有内积与 ReLU 组合起来。若精确整数内积落在 64 位有符号范围内，不带缩放的结果完全精确。采用本地除法时，理想功能允许在开始时披露本方的原始内积份额，另有[数值误差概率上界](MpcUC/CrypTen/Accuracy.lean)。这些结论限于算法模型。算子表区分了已验证的变体、代数恒等式与待证明项。
+
 [SEAF](https://www.usenix.org/conference/usenixsecurity25/presentation/guo-hao-seaf) 和 [GEO](https://www.usenix.org/conference/usenixsecurity26/presentation/guo-hao) 是框架的首批应用，涵盖区间判断、动态精度、除法、指数和正弦等 13 个编号算法。每个算法都有 GMW 参考实现和分阶段混合协议证明。[逐算法索引](docs/PROOFS.md)记录了原文差异、交付时序反例、本地右移的额外披露和数值前提。原始网络消息及部署用查表数据仍需单独验证。
 
 ## 复现与引用
@@ -157,7 +159,7 @@ UC 组合保留给定理想功能的安全结论。跨层推理时，还要证�
 ./verify.sh
 ```
 
-[脚本](verify.sh)构建项目、运行 [Demo.lean](Demo.lean) 并执行[公理审计](Audit.lean)，将警告视为错误。[验证记录](checks.txt)覆盖 98 个项目模块，允许的公理仅有 `propext`、`Classical.choice` 和 `Quot.sound`。上面的独立教程通过单独的 `lake env lean` 命令运行。复现时请保留 [Lake 锁文件](lake-manifest.json)。
+[脚本](verify.sh)构建项目、运行 [Demo.lean](Demo.lean) 并执行[公理审计](Audit.lean)，将警告视为错误。[验证记录](checks.txt)覆盖 124 个项目模块，允许的公理仅有 `propext`、`Classical.choice` 和 `Quot.sound`。上面的独立教程通过单独的 `lake env lean` 命令运行。复现时请保留 [Lake 锁文件](lake-manifest.json)。
 
 [Lean 4.37.0-rc2](lean-toolchain) · [CSLib `25276c4`][cs] · [CSLib Frontier `7c25159`][fr] · [Mathlib `0c200c9`][ml]
 
@@ -167,17 +169,17 @@ UC 组合保留给定理想功能的安全结论。跨层推理时，还要证�
 
 ## 未来工作
 
-下一步，我们计划用 Lean 证明**不同 MPC 框架中推理计算图的 UC 安全性和端到端正确性**。首个例子是一个带 ReLU 的全连接层，输入 `x` 和权重 `W` 都保密。把 CrypTen 的 ReLU 换成 SCI 的实现后，能否复用整层的证明？
+下一步将从单个输出扩展到**不同 MPC 框架中推理计算图的 UC 安全性和端到端正确性**。先研究多输出的全连接层，输入 `x` 和权重 `W` 都保密。把 CrypTen 的 ReLU 算法换成 SCI 的算法后，能否复用整层的证明？
 
 ```text
 (x, W) → 安全矩阵乘法 → 恢复定点缩放因子 → ReLU → 仅向授权方交付结果
 ```
 
-以下均为**待验证目标**。针对每张计算图，我们会固定源码版本、协议后端和数值精度，写明谁持有输入、谁能看到输出。
+对每张计算图，我们会写明论文算法及所用变体、位宽与缩放因子、谁持有输入以及谁能看到结果。
 
-| 目标框架 | 首批 Lean 证明 | 在计算图中检验什么 |
+| 目标框架 | 下一步的 Lean 证明 | 在计算图中检验什么 |
 | --- | --- | --- |
-| [CrypTen][crypten] | 通过算术与布尔分享之间的转换证明有符号 ReLU，再用理想预处理提供的一次性 Beaver 三元组证明矩阵乘法。 | 分析[双方各自对份额向零截断][rescale]时的重构误差，以及回绕对 ReLU 符号判断的影响。 |
+| [CrypTen][crypten] | 把矩阵乘法与向量缩放和激活组合，证明向量最大值，再推进池化与 Softmax。 | 保留各输出份额间的相关性，证明任一坐标超出数值容差的概率上界。 |
 | [SHAFT][shaft] | 复用接口兼容的 CrypTen 算子，形式化[带输入裁剪的常微分方程（ODE）Softmax 和基于傅里叶级数的 GELU][shaft-paper]。 | 从注意力计算 `softmax(QKᵀ / √d) V` 开始，逐步验证一个 Transformer 块，分别估计裁剪、函数近似和定点运算的误差。 |
 | [EzPC / SCI][sci] | 在理想不经意传输（OT）假设下，形式化 [CrypTFlow2][ctf2] 环上计算后端的比较、ReLU 和截断协议。 | 先在上述全连接层中替换 ReLU，再验证包含卷积和池化的计算块。 |
 
@@ -185,14 +187,13 @@ UC 组合保留给定理想功能的安全结论。跨层推理时，还要证�
 
 1. **UC 安全性**。先考虑两方半诚实模型，至多一方被静态腐化。明确预处理假设、公开的张量形状和其他信息的披露时机。证明各协议实现对应的理想功能，再证明调用这些理想功能的计算图是安全的。核对接口兼容性和调用次数上界后，用 [`Operator.compose`](MpcUC/Upstream/Operators.lean) 组合。
 2. **正确性**。证明输出份额的重构值符合独立的定点规格。对近似算子，先证明协议实现了指定的近似函数，再在给定输入范围和无溢出条件下，逐层推导最终解码值相对实数参考函数的误差界。涉及随机舍入时，给出误差超界的概率。
-3. **实现覆盖范围**。同时列出 Lean 定理、证明前提及指定版本源码的对照测试结果。单独标明逐消息协议和源码一致性的证明进度。使用理想三元组或理想 OT 的定理只覆盖该假设下的计算，具体提供方仍需单独验证。
+3. **算法范围**。把定理对应到论文公式，写清电路、理想资源和允许的观察记录。单独说明选择位改写、额外披露等变体。软件实现一致性不在验收范围内。
 
 **跨框架复用的判据**是两个实现满足同一理想功能，包括份额分布、缩放因子和披露时机。即使两个 ReLU 都能重构出相同的明文值，如果其中一个提前公开了规格要求保密的输入符号位，就无法直接复用原有的隐私证明。
 
 后续将扩展到私密查表、倒数、平方根倒数和归一化，验证部署使用的系数表，统计通信量和轮数。安全模型方面将研究基于 VOLE 的预处理、恶意安全、多方协议和计算 UC 安全。
 
-[crypten]: https://github.com/facebookresearch/CrypTen
-[rescale]: https://github.com/facebookresearch/CrypTen/blob/32be920c3891112dcc5c6079477364630b069d64/crypten/mpc/primitives/arithmetic.py#L406-L466
+[crypten]: https://papers.neurips.cc/paper_files/paper/2021/file/2754518221cfbc8d25c13a06a4cb8421-Paper.pdf
 [shaft]: https://github.com/andeskyl/SHAFT
 [shaft-paper]: https://www.ndss-symposium.org/ndss-paper/shaft-secure-handy-accurate-and-fast-transformer-inference/
 [sci]: https://github.com/mpc-msri/EzPC/blob/master/SCI/README.md
