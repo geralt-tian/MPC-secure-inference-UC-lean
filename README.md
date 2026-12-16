@@ -149,7 +149,9 @@ The current proofs use CSLib Frontier’s [statistical UC model][emu] with stati
 
 [**Algorithm findings and model changes**](docs/FINDINGS.md) pairs each counterexample with the change made in Lean, the assumptions that remain and the relevant theorems. It also records known approximations and open UC questions.
 
-**[CrypTen operator map](docs/CRYPTEN.md)** · We formalize two-party algorithms from the paper, including Beaver products for private matrices and single-channel convolutions, arithmetic-to-binary conversion and signed ReLU. [One neuron](MpcUC/CrypTen/Layer.lean) combines an arbitrary-length private dot product with ReLU. When the exact integer dot product fits in a signed 64-bit word, the unscaled result is exact. The version with local division permits the observer’s intermediate share at start and has a separate [numerical tail bound](MpcUC/CrypTen/Accuracy.lean). These are algorithm-level results. The operator map distinguishes verified variants, algebraic identities and open work.
+**[CrypTen operator map](docs/CRYPTEN.md)** · The two-party algorithm models cover Beaver tensor products, whole-word conversion in both directions, signed comparisons, clipping, public-index reductions and one ReLU output. [The findings log](docs/FINDINGS.md#ct-07) distinguishes the paper’s subtraction tests from our full-range comparison variants.
+
+[One neuron](MpcUC/CrypTen/Layer.lean) accepts any vector length. With local division the ideal interface permits the observer’s raw dot-product share, and the [numerical bound](MpcUC/CrypTen/Accuracy.lean) is probabilistic. A [conversion-based variant](MpcUC/CrypTen/FixedProduct.lean) floors by a power of two and needs only the original local input and final local output. For encoded inputs and weights at scale `2^s`, when the exact integer dot product fits in signed 64 bits, its decoded error is strictly below `2^(−s)`.
 
 [SEAF](https://www.usenix.org/conference/usenixsecurity25/presentation/guo-hao-seaf) and [GEO](https://www.usenix.org/conference/usenixsecurity26/presentation/guo-hao) exercise the framework on 13 numbered algorithms, including interval tests, dynamic precision, division, exponentiation and sine. Each has a GMW reference realization and a staged hybrid proof. The [proof index](docs/PROOFS.md) documents changes to printed formulas, delivery-time counterexamples, additional disclosures for local shifts and numerical hypotheses. Original wire schedules and production tables still need separate verification.
 
@@ -159,7 +161,7 @@ The current proofs use CSLib Frontier’s [statistical UC model][emu] with stati
 ./verify.sh
 ```
 
-The [verification script](verify.sh) builds the project, runs [Demo.lean](Demo.lean) and performs an [axiom audit](Audit.lean) with warnings treated as errors. The [recorded check](checks.txt) covers 124 project modules and allows only `propext`, `Classical.choice` and `Quot.sound`. Run the standalone tutorial using the separate `lake env lean` command above. Keep the pinned [Lake manifest](lake-manifest.json).
+The [verification script](verify.sh) builds the project, runs [Demo.lean](Demo.lean) and performs an [axiom audit](Audit.lean) with warnings treated as errors. The [recorded check](checks.txt) covers 139 project modules and allows only `propext`, `Classical.choice` and `Quot.sound`. Run the standalone tutorial using the separate `lake env lean` command above. Keep the pinned [Lake manifest](lake-manifest.json).
 
 [Lean 4.37.0-rc2](lean-toolchain) · [CSLib `25276c4`][cs] · [CSLib Frontier `7c25159`][fr] · [Mathlib `0c200c9`][ml]
 
@@ -179,7 +181,7 @@ For each graph we will specify the paper algorithm, any variants, the word size 
 
 | Target | Next Lean proofs | What the graph will test |
 | --- | --- | --- |
-| [CrypTen][crypten] | Combine the matrix product with vector rescaling and activation. Prove vector max, then pooling and softmax. | Track correlations between output shares and bound the chance that any coordinate exceeds its numerical tolerance. |
+| [CrypTen][crypten] | Combine matrix products with vector rescaling and activation. Extend one-window extrema to private indices, overlapping pooling windows and softmax. | Track correlations between output shares and bound the chance that any coordinate exceeds its numerical tolerance. |
 | [SHAFT][shaft] | Reuse compatible CrypTen operators. Formalize [clipped ODE softmax and Fourier-based GELU][shaft-paper]. | Prove a Transformer block in stages, starting with `softmax(QKᵀ / √d) V`. Bound clipping, approximation and fixed-point errors separately. |
 | [EzPC / SCI][sci] | Model comparison, ReLU and truncation in the [CrypTFlow2][ctf2] ring backend with ideal oblivious transfer (OT). | Substitute ReLU in the fully connected layer above, then verify a block with convolution and pooling. |
 

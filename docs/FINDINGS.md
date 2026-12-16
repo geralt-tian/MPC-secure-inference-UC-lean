@@ -9,6 +9,7 @@ This log tracks changes in **our Lean models**. Each entry identifies a failing 
 | 范围 / Scope | 主要发现 / Findings |
 | --- | --- |
 | [CrypTen](#crypten) | [ReLU 边界](#ct-01) · [回绕计数](#ct-02) · [份额依赖](#ct-03) · [商的符号](#ct-04) · [Beaver 时序](#ct-05) |
+| [CrypTen · 续](#ct-06) | [B2A 位号](#ct-06) · [全域比较](#ct-07) · [符号份额](#ct-08) · [写入冲突](#ct-09) · [连乘顺序](#ct-10) |
 | [SEAF](#seaf) | [选择公式](#seaf-01) · [负端点折叠](#seaf-02) · [DReLU 时序](#seaf-03) |
 | [GEO](#geo) | [全宽比较](#geo-01) · [压缩位宽](#geo-02) · [MW 输入](#geo-03) · [OT 时序](#geo-04) · [截断点](#geo-05) · [乘积缩放](#geo-06) · [误差界](#geo-07) · [本地移位](#geo-08) · [行记录](#geo-09) |
 
@@ -26,7 +27,7 @@ Before reusing a theorem, check width, rounding, share distributions and disclos
 
 **改写定宽选择条件**　数学式 `x · [x > 0]` 正确。若用 64 位差值 `0 − x` 的最高位判断 `x > 0`，取 `x = −2^63` 时，取负后仍为该负数，选择位变成 1，输出 `−2^63`，期望为 0。
 
-**库中处理**　保留严格比较版本并排除最小负数。组合层改用 `x · (1 − MSB(x))`，对所有 64 位输入正确。零点的选择位变了，乘积仍为零。一般的 `x < y` 和两数极值仍要求减法无有符号溢出，有符号绝对值仍需排除最小负数。
+**库中处理**　保留严格比较版本并排除最小负数。组合层改用 `x · (1 − MSB(x))`，对所有 64 位输入正确。零点的选择位变了，乘积仍为零。原有的 `x < y` 和两数极值仍要求减法无有符号溢出，有符号绝对值仍需排除最小负数。另见 [CT-07 的全域比较变体](#ct-07)。
 
 **Fixed-width selector change**　The strict mathematical formula is valid. The sign of `0 − x` misclassifies `−2^63`. The layer uses the sign of `x` directly. This proves ReLU on every word. Subtraction-based comparisons and signed absolute value keep their own range conditions.
 
@@ -59,9 +60,11 @@ Before reusing a theorem, check width, rounding, share distributions and disclos
 
 **保留算法并量化误差**　两个 64 位份额均为 `2^63 − 65536`，重构为 `−131072`。明文除以 `65536` 得 `−2`，逐份额相除后重构为 `281474976710654`。两份余数均为 0，后续 ReLU 仍会选错分支。
 
-**库中处理**　保留逐份额向零取整。没有有符号回绕时，误差严格小于两个输出整数单位。若精确整数内积 `S` 可用有符号 64 位表示，原始结果均匀分享，除数 `d` 为可表示的公开正整数，则回绕概率恰为 `|S+1| / 2^64`。对最终输出 `Y`，事件 `|Y − max(0,S/d)| ≥ 2` 的概率至多为此值。没有消除回绕。
+**库中处理**　保留逐份额向零取整。没有有符号回绕时，误差严格小于两个输出整数单位。若精确整数内积 `S` 可用有符号 64 位表示，原始结果均匀分享，除数 `d` 为可表示的公开正整数，则回绕概率恰为 `|S+1| / 2^64`。对最终输出 `Y`，事件 `|Y − max(0,S/d)| ≥ 2` 的概率至多为此值。本地版本仍可能回绕。
 
-**Error bound**　Even exact local divisions can flip the sign after signed wrap. For a uniformly shared signed 64-bit dot product `S` and a representable positive divisor, `|S+1| / 2^64` is the exact wrap probability and an upper bound on the probability of a ReLU error of at least two integer units. The algorithm still permits wrap.
+**新增变体**　[`ViaBinary.wrap_example`](../MpcUC/CrypTen/ViaBinary.lean) 在同一对份额上给出 `−2`。[`Layer.Floor.decoded`](../MpcUC/CrypTen/FixedProduct.lean) 通过 A2B、XOR 份额算术右移和整字 B2A 组合实现除以 2 的幂后向下取整。以 `2^s` 为缩放因子且精确内积可表示时，解码后的误差严格小于 `2^(−s)`，无需向模拟器额外提供原始内积份额。
+
+**Error bound**　Even exact local divisions can flip the sign after signed wrap. For a uniformly shared signed 64-bit dot product `S` and a representable positive divisor, `|S+1| / 2^64` is the exact wrap probability and an upper bound on the probability of a ReLU error of at least two integer units. Local division still permits wrap. The separate conversion-based variant gives −2 on this split. It uses a power-of-two divisor, floors negative quotients and keeps the intermediate share out of the ideal disclosure.
 
 **Lean**　[`CrypTen.Rescale.wrap_sign_flip` · `error_lt_two`](../MpcUC/CrypTen/Rescale.lean) · [`CrypTen.SignedWrap.probability`](../MpcUC/CrypTen/SignedWrap.lean) · [`CrypTen.Layer.Scaled.distribution` · `error_probability`](../MpcUC/CrypTen/Accuracy.lean)
 
@@ -75,6 +78,61 @@ Before reusing a theorem, check width, rounding, share distributions and disclos
 **Timing**　The output law is unchanged, yet party 1 can predict a local output bit early when its two masks are even. The certified service groups the local triple, opening records and output at finish. Earlier delivery needs a compatible interface.
 
 **Lean**　[`CrypTen.Beaver.early_same` · `Timing.early_rejected`](../MpcUC/CrypTen/BeaverTiming.lean) · [`CrypTen.Beaver.secure`](../MpcUC/CrypTen/Beaver.lean)
+
+<a id="ct-06"></a>
+### CT-06 · 整字 B2A 的位号和权重必须对齐 / Bit numbering and B2A weights
+
+**明确位号约定**　将[补充材料 A.1.3](https://papers.neurips.cc/paper_files/paper/2021/file/2754518221cfbc8d25c13a06a4cb8421-Supplemental.pdf#page=3)的第 `b` 位按从 1 开始编号、最低位为第 1 位，并直接赋权 `2^b` 时，8 位输入 1 会重构为 2。一般地，这种读法给出 `2x mod 2^w`。该反例针对上述下标解释。
+
+**库中处理**　采用从 0 开始的位号 `i` 和权重 `2^i`。从 1 开始编号时等价权重为 `2^(b−1)`。每位使用独立的算法 2 调用，最低位的权重为 1，最终加法分享在全环均匀分布。
+
+**Index convention**　Interpreting the least significant bit as position 1 and weighting it by 2 doubles the word modulo `2^w`. We use zero-based positions with weight `2^i`, one independent call per bit and a uniform output split.
+
+**Lean**　[`CrypTen.WordB2A.off_by_one` · `doubled` · `reconstruct` · `secure`](../MpcUC/CrypTen/WordB2A.lean) · [`PortUC.Bridge.Staged.WordGate.weighted`](../MpcUC/Weighted.lean)
+
+<a id="ct-07"></a>
+### CT-07 · 双向减法的两个符号可能同时为 1 / Both subtraction signs can be set
+
+**改写定宽选择条件**　取 `x=−2^63, y=0`。两个方向的 64 位模差都等于 `−2^63`。按[补充材料 A.1.4](https://papers.neurips.cc/paper_files/paper/2021/file/2754518221cfbc8d25c13a06a4cb8421-Supplemental.pdf#page=4)用符号位实现小于，再用算术组合计算等值和不等值，结果为 `−1` 和 `2`。Lean 证明了原等值和不等值公式精确失效的条件是模差等于最小负数。普通大小比较还需排除相应方向的有符号减法溢出。
+
+**库中处理**　保留原公式的环上 UC 规格，单列全域变体。大小比较在两数异号时选择第一个数的符号，同号时选择差的符号。等值变体令 `r` 为模差的环上绝对值，用 `MSB(r−1)` 判等，`MSB(−r)` 判不等。两种变体均已证明全域正确和分阶段 UC 安全，代价是额外的私有门调用。
+
+**Fixed-width selector change**　At a modular difference of `−2^63` the two signs are both 1, so the arithmetic formulas give −1 and 2. We keep the original ring contract and provide full-range variants using sign selection for order and a ring magnitude test for equality.
+
+**Lean**　[`CrypTen.Relations.pair_failure` · `signed_iff` · `overflow_example`](../MpcUC/CrypTen/Relations.lean) · [`CrypTen.TotalOrder.lt_correct` · `overflow_example` · `secure`](../MpcUC/CrypTen/TotalOrder.lean) · [`CrypTen.TotalEquality.agreement_iff` · `antipodal_example` · `secure`](../MpcUC/CrypTen/TotalEquality.lean)
+
+<a id="ct-08"></a>
+### CT-08 · 符号函数输出份额的奇偶性固定 / Fixed parity in sign shares
+
+**明确理想功能**　按 `2[x>0]−1` 计算时，`sign(0)=−1`。若在本地将比较份额加倍，由 0 号方减 1，则第一份恒奇、第二份恒偶。即使比较份额均匀，最终份额也不满足全环均匀分享规格。按 `0−x` 判断正数还会遇到 [CT-01](#ct-01)。
+
+**库中处理**　普通版保留实际分布，模拟器用一枚独立公平硬币补回加倍丢失的高位。若调用者需要均匀刷新，`Sign.Refreshed` 每次额外使用一份独立的理想 `−1` 分享。`Sign.total` 先做全域 ReLU，再严格判断正数，修正最小负数端点。两种输出规格都可选择全域判定。
+
+**Specification**　Local doubling and a single subtraction of 1 force odd and even shares. The base simulator samples the missing high bit. A separate refreshed variant consumes an independent ideal split of −1. A ReLU-based test handles the signed minimum with either output law.
+
+**Lean**　[`CrypTen.Sign.endpoints` · `parity` · `conditional` · `fresh_rejected` · `total_signed` · `Refreshed.secure`](../MpcUC/CrypTen/Sign.lean)
+
+<a id="ct-09"></a>
+### CT-09 · 重复写入要求双方采用相同规则 / Scatter needs a common winner
+
+**明确理想功能**　两个源位置同时写入同一目标。若 8 位源份额对依次为 `(1,255)` 和 `(0,0)`，两个明文都是 0。若第一方取首项、第二方取末项，重构却得到 1。正字长下，双方选同一来源是对所有零分享都正确的充要条件。
+
+**库中处理**　覆盖版约定公开全序下的最后一次写入生效，累加版把所有更新加到目标上。无写入的目标保留原份额。这是本库为冲突指定的语义，前提是索引映射公开。
+
+**Specification**　Choosing different sources can reconstruct 1 from two zeros. Overwrite uses a common public last-writer rule and scatter-add sums all updates. The map and order are public model parameters.
+
+**Lean**　[`CrypTen.Scatter.winner_agreement` · `last_writer` · `untouched` · `add_correct` · `secure`](../MpcUC/CrypTen/Scatter.lean)
+
+<a id="ct-10"></a>
+### CT-10 · 定点连乘的结合顺序影响结果 / Fixed-point products depend on association
+
+**固定计算顺序**　设每次乘法后除以 2 并向下取整，记这一步为 `⊗`。在编码输入 `1,1,4` 上，`(1⊗1)⊗4 = 0`，而 `1⊗(1⊗4) = 1`。即使中间乘积没有溢出，重新分组也会改变结果。
+
+**库中处理**　把公开索引顺序和逐步向下取整写入左折叠规格。原始环乘法另有普通乘积定理。定点版本已证明执行指定的逐步舍入运算，实数乘积的累计误差界仍待证明。
+
+**Evaluation order**　With floor division by 2 after each multiplication, the two associations of encoded factors 1, 1 and 4 give 0 and 1. The fixed-point contract specifies a public left fold. A cumulative real-product error bound remains open.
+
+**Lean**　[`CrypTen.Product.order_witness` · `raw_honest` · `fixed_honest` · `fixed_secure`](../MpcUC/CrypTen/Product.lean)
 
 <a id="seaf"></a>
 ## SEAF

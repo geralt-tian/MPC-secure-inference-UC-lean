@@ -151,7 +151,9 @@ UC 组合保留给定理想功能的安全结论。跨层推理时，还要证�
 
 [**算法问题与模型修改记录**](docs/FINDINGS.md)逐项列出触发反例的输入、Lean 中采用的修改、仍需满足的前提和对应定理，也记录论文已说明的近似误差与尚未解决的 UC 问题。
 
-**[CrypTen 算子拆解](docs/CRYPTEN.zh-CN.md)** · 以论文中的两方算法为对象，已覆盖私有矩阵乘法和单通道卷积的 Beaver 协议、算术分享转布尔分享以及有符号 ReLU 等。[单个神经元](MpcUC/CrypTen/Layer.lean)把任意长度的私有内积与 ReLU 组合起来。若精确整数内积落在 64 位有符号范围内，不带缩放的结果完全精确。采用本地除法时，理想功能允许在开始时披露本方的原始内积份额，另有[数值误差概率上界](MpcUC/CrypTen/Accuracy.lean)。这些结论限于算法模型。算子表区分了已验证的变体、代数恒等式与待证明项。
+**[CrypTen 算子拆解](docs/CRYPTEN.zh-CN.md)** · 两方算法模型覆盖 Beaver 张量乘法、双向整字分享转换、有符号比较、裁剪、公开索引归约和单个 ReLU 输出。[问题记录](docs/FINDINGS.md#ct-07)区分了论文的减法比较与本库的全域比较变体。
+
+[单个神经元](MpcUC/CrypTen/Layer.lean)支持任意向量长度。采用本地除法时，理想接口允许观察方得到本方原始内积份额，另有[数值误差概率上界](MpcUC/CrypTen/Accuracy.lean)。[通过分享转换实现的变体](MpcUC/CrypTen/FixedProduct.lean)采用除以 2 的幂并向下取整的规则，只需披露本方初始输入和最终输出。输入和权重按 `2^s` 编码，且精确整数内积在 64 位有符号范围内时，解码误差严格小于 `2^(−s)`。
 
 [SEAF](https://www.usenix.org/conference/usenixsecurity25/presentation/guo-hao-seaf) 和 [GEO](https://www.usenix.org/conference/usenixsecurity26/presentation/guo-hao) 是框架的首批应用，涵盖区间判断、动态精度、除法、指数和正弦等 13 个编号算法。每个算法都有 GMW 参考实现和分阶段混合协议证明。[逐算法索引](docs/PROOFS.md)记录了原文差异、交付时序反例、本地右移的额外披露和数值前提。原始网络消息及部署用查表数据仍需单独验证。
 
@@ -161,7 +163,7 @@ UC 组合保留给定理想功能的安全结论。跨层推理时，还要证�
 ./verify.sh
 ```
 
-[脚本](verify.sh)构建项目、运行 [Demo.lean](Demo.lean) 并执行[公理审计](Audit.lean)，将警告视为错误。[验证记录](checks.txt)覆盖 124 个项目模块，允许的公理仅有 `propext`、`Classical.choice` 和 `Quot.sound`。上面的独立教程通过单独的 `lake env lean` 命令运行。复现时请保留 [Lake 锁文件](lake-manifest.json)。
+[脚本](verify.sh)构建项目、运行 [Demo.lean](Demo.lean) 并执行[公理审计](Audit.lean)，将警告视为错误。[验证记录](checks.txt)覆盖 139 个项目模块，允许的公理仅有 `propext`、`Classical.choice` 和 `Quot.sound`。上面的独立教程通过单独的 `lake env lean` 命令运行。复现时请保留 [Lake 锁文件](lake-manifest.json)。
 
 [Lean 4.37.0-rc2](lean-toolchain) · [CSLib `25276c4`][cs] · [CSLib Frontier `7c25159`][fr] · [Mathlib `0c200c9`][ml]
 
@@ -181,7 +183,7 @@ UC 组合保留给定理想功能的安全结论。跨层推理时，还要证�
 
 | 目标框架 | 下一步的 Lean 证明 | 在计算图中检验什么 |
 | --- | --- | --- |
-| [CrypTen][crypten] | 把矩阵乘法与向量缩放和激活组合，证明向量最大值，再推进池化与 Softmax。 | 保留各输出份额间的相关性，证明任一坐标超出数值容差的概率上界。 |
+| [CrypTen][crypten] | 组合矩阵乘法、向量缩放与激活。从单窗口极值推进到秘密索引输出、重叠窗口池化与 Softmax。 | 保留各输出份额间的相关性，证明任一坐标超出数值容差的概率上界。 |
 | [SHAFT][shaft] | 复用接口兼容的 CrypTen 算子，形式化[带输入裁剪的常微分方程（ODE）Softmax 和基于傅里叶级数的 GELU][shaft-paper]。 | 从注意力计算 `softmax(QKᵀ / √d) V` 开始，逐步验证一个 Transformer 块，分别估计裁剪、函数近似和定点运算的误差。 |
 | [EzPC / SCI][sci] | 在理想不经意传输（OT）假设下，形式化 [CrypTFlow2][ctf2] 环上计算后端的比较、ReLU 和截断协议。 | 先在上述全连接层中替换 ReLU，再验证包含卷积和池化的计算块。 |
 

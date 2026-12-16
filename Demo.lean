@@ -101,3 +101,62 @@ example : SignedWrap.bad (-1) 0 = 0 := by decide +kernel
 example : SignedWrap.bad 0 (BitVec.intMin 64) = 1 := by decide +kernel
 
 end Demo.CrypTenLayer
+
+namespace Demo.CrypTenBase
+open CrypTen
+
+-- Exercise the real two-bit conversion tree on nontrivial shares.
+-- The pair (1,2) reconstructs 3 under both XOR and modular addition.
+def probability (p : Bool) : Rat :=
+  (WordB2A.real 2 p (1,2)).expect fun z => if z.1 = (1,2) then 1 else 0
+
+#eval (probability false, probability true)
+example : probability false = 1/4 := by
+  rw [probability, WordB2A.joint 2 false (1,2) (fun z => if z.1 = (1,2) then 1 else 0)]
+  decide +kernel
+
+example : LocalBinary.step (.ashr 9) true 0x80#8 = 255 ∧
+    LocalBinary.step (.lshr 9) true 0x80#8 = 0 := by decide +kernel
+
+def dest (i : Fin 3) : Fin 3 := if i = 0 then 0 else 1
+def data : Scatter.Input (Fin 3) (Fin 3) 8 := (fun _ => 11,fun i => BitVec.ofNat _ (i.val+1))
+def writes (k : Scatter.Mode) :=
+  let y := Scatter.step dest k false data
+  (y 0,y 1,y 2)
+example : writes .overwrite = (1,3,11) ∧ writes .add = (12,16,11) := by decide +kernel
+
+-- The subtraction signs coincide at the minimum self-negating word.
+def edge : TwoInputs := ((BitVec.intMin 64,0),(0,0))
+def flags := ((Relations.target .eq edge).toInt, (Relations.target .ne edge).toInt,
+  (TotalEquality.target .eq edge).toInt, (TotalEquality.target .ne edge).toInt)
+#eval flags
+example : flags = (-1,2,0,1) := by decide +kernel
+
+-- Subtraction overflows on this pair. The corrected sign uses the first operand.
+example : TotalOrder.corrected (BitVec.intMin 64) 1 (BitVec.intMin 64 - 1) = true :=
+  TotalOrder.overflow_example.2.2.1
+
+-- Both raw shares are positive but the reconstructed signed word is negative.
+def onWrap :=
+  let m : Word := 9223372036854710272
+  let d : Rescale.Divisor 64 := ⟨65536,by decide⟩
+  (Rescale.decode (Rescale.applyShares d (m,m)),(ViaBinary.target (.ashr 16) (m,m)).toInt)
+#eval onWrap
+example : onWrap = (281474976710654,-2) := by decide +kernel
+
+-- Floor at scale 16 after private multiplication. -3 * 9 / 16 floors to -2.
+example : (FixedProduct.target FixedProduct.mul 4 ((1,2),(-4,7))).toInt = -2 :=
+  by decide +kernel
+
+-- Same encoded factors, different public orders, floor after every step.
+def factors : Product.Request Nat :=
+  (fun i => if i = 2 then 4 else 1, fun _ => 0)
+example : Product.reference Product.raw 0 [1,2] factors = 4 ∧
+    Product.reference (Product.fixed 1) 0 [1,2] factors = 0 ∧
+    Product.reference (Product.fixed 1) 2 [1,0] factors = 1 := by decide +kernel
+
+example : Product.reference (Extrema.gate binaryBeaver .upper) 0 [1,2,2] factors = 4 ∧
+    Product.reference (Extrema.gate binaryBeaver .lower) 0 [1,2,2] factors = 1 :=
+  by decide +kernel
+
+end Demo.CrypTenBase

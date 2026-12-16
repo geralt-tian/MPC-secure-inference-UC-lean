@@ -109,9 +109,16 @@ import MpcUC
 | Algorithm · 算法 | Entry points · 入口 |
 | --- | --- |
 | Sequential simulation · 顺序组合 | [`Sequential.joint`](../MpcUC/Sequential.lean) hides intermediate shares under a consistency condition. [`Sequential.boundary_certified`](../MpcUC/Boundary.lean) permits a visible local share. 二者均在 `PortUC.Bridge.Staged` 下，允许的中间披露不同。 |
+| Independent subcalls · 独立子调用 | [`Parallel.joint`](../MpcUC/Parallel.lean) pairs local views. [`WordGate.weighted`](../MpcUC/Weighted.lean) combines two fresh outputs. 二者位于 `PortUC.Bridge.Staged`，允许输入相关，各次预处理独立。 |
+| Conversion · 分享转换 | [`WordB2A.secure`](../MpcUC/CrypTen/WordB2A.lean) handles every width. [`RoundTrip.Additive.intermediate` and `RoundTrip.Xor.intermediate`](../MpcUC/CrypTen/RoundTrip.lean) prove independence of the local intermediate word from the final output pair at 64 bits. 双向往返保值并刷新份额。 |
+| Comparisons · 比较 | [`Relations.signed_iff`](../MpcUC/CrypTen/Relations.lean) characterizes the arithmetic tests. [`TotalOrder.secure`](../MpcUC/CrypTen/TotalOrder.lean) and [`TotalEquality.secure`](../MpcUC/CrypTen/TotalEquality.lean) give full-range alternatives. 全域变体支持任意 64 位有符号输入。 |
+| Selection · 选择 | [`Sign.distribution` and `Sign.Refreshed.secure`](../MpcUC/CrypTen/Sign.lean) distinguish odd/even and uniform splits. [`Clamp.decoded`](../MpcUC/CrypTen/Clamp.lean) covers public clipping. 符号函数在零点取 −1，裁剪解码使用正比例。 |
+| Reduction · 归约 | [`Product.secure`](../MpcUC/CrypTen/Product.lean) composes fresh binary operators in public order. [`Extrema.max_signed` and `min_signed`](../MpcUC/CrypTen/Extrema.lean) characterize one nonempty window. 连乘使用显式的左折叠顺序，窗口极值只交付值的份额。 |
 | Raw tensor products · 张量乘积 | [`CrypTen.Bilinear.Map.secure`](../MpcUC/CrypTen/Bilinear.lean) covers a whole private bilinear operation. 复用到内积、外积、矩阵乘和单通道卷积。 |
 | ReLU · 激活函数 | [`CrypTen.relu_secure`](../MpcUC/CrypTen.lean), [`CrypTen.Activation.relu_decoded`](../MpcUC/CrypTen/Activation.lean) with `a := CrypTen.binaryBeaver`. 有符号 ReLU 在正有理缩放下精确。 |
 | Single output · 单输出组合 | [`CrypTen.Layer.secure`, `signed`, `Scaled.secure`](../MpcUC/CrypTen/Layer.lean), [`CrypTen.Layer.Scaled.error_probability`](../MpcUC/CrypTen/Accuracy.lean). 带本地除法时，披露本方中间份额并单独证明数值误差概率。 |
+
+The shorter entries above use the `CrypTen` namespace unless stated otherwise. [`ViaBinary.floor`](../MpcUC/CrypTen/ViaBinary.lean), [`FixedProduct.error` and `Layer.Floor.decoded`](../MpcUC/CrypTen/FixedProduct.lean) treat exact binary shifts separately from sharewise division. 精确移位与逐份额除法使用不同的舍入和披露规则。
 
 <a id="seaf"></a>
 ## SEAF
